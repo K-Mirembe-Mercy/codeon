@@ -76,7 +76,7 @@ export async function onRequestPost(context) {
         code: 'RATE_LIMIT_EXCEEDED',
         fallback: {
           email: 'info@codeondigital.com',
-          whatsapp: 'https://wa.me/256700000000',
+          whatsapp: 'https://wa.me/256777435942',
         },
       }),
       {
@@ -157,7 +157,7 @@ export async function onRequestPost(context) {
         code: 'MISSING_API_KEY',
         fallback: {
           email: 'info@codeondigital.com',
-          whatsapp: 'https://wa.me/256700000000',
+          whatsapp: 'https://wa.me/256777435942',
         },
       }),
       { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -204,7 +204,7 @@ export async function onRequestPost(context) {
         code: 'UPSTREAM_ERROR',
         fallback: {
           email: 'info@codeondigital.com',
-          whatsapp: 'https://wa.me/256700000000',
+          whatsapp: 'https://wa.me/256777435942',
         },
       }),
       { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

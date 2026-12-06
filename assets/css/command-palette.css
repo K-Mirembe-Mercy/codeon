@@ -1,5 +1,6 @@
 /* ==========================================================================
    CodeOn Command Palette (assets/css/command-palette.css)
+   Mobile-first viewport & virtual-keyboard safe modal
    ========================================================================== */
 
 .cmd-backdrop {
@@ -12,20 +13,34 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: 12vh 16px 20px;
+  padding: max(12px, env(safe-area-inset-top))
+           max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom))
+           max(12px, env(safe-area-inset-left));
+  height: 100dvh;
+  max-height: 100dvh;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 180ms ease;
+  transition: opacity 180ms ease, visibility 180ms ease;
+}
+
+@media (min-width: 768px) {
+  .cmd-backdrop {
+    padding: min(12vh, 96px) 16px 20px;
+  }
 }
 
 .cmd-backdrop.is-open {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 
 .cmd-dialog {
   width: 100%;
   max-width: 580px;
+  max-height: 100%;
   border-radius: var(--r-panel);
   background-color: var(--glass-chrome-bg);
   -webkit-backdrop-filter: blur(var(--blur-popover)) saturate(140%);
@@ -46,9 +61,10 @@
 .cmd-search-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 16px 20px;
+  gap: 10px;
+  padding: 10px 14px;
   border-bottom: 1px solid var(--glass-border-light);
+  flex-shrink: 0;
 }
 
 .cmd-search-row svg {
@@ -60,33 +76,49 @@
 
 .cmd-input {
   flex: 1;
+  min-width: 0;
+  min-height: 44px;
   background: transparent;
   border: none;
   outline: none;
   font-family: var(--font-sans);
-  font-size: 1.05rem;
+  font-size: 1rem;
   color: var(--text);
 }
+
 .cmd-input::placeholder {
   color: var(--text-muted);
 }
 
 .cmd-close-btn {
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   color: var(--text-muted);
   cursor: pointer;
-  padding: 4px;
-  border-radius: 6px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
   display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
 }
+
 .cmd-close-btn:hover {
   color: var(--text);
+  background: var(--glass-card-bg);
+  border-color: var(--glass-border);
 }
 
 .cmd-list {
-  max-height: 380px;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(380px, 56dvh);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 8px;
   list-style: none;
   margin: 0;
@@ -94,7 +126,7 @@
 
 .cmd-group-label {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -106,7 +138,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 12px;
   border-radius: var(--r-tile);
   cursor: pointer;
   text-decoration: none;
@@ -123,15 +157,15 @@
 }
 
 .cmd-item-icon {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 8px;
   background: var(--glass-card-bg);
   border: 1px solid var(--glass-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent);
+  color: var(--accent-text);
   flex-shrink: 0;
 }
 
@@ -143,7 +177,7 @@
 
 .cmd-item-title {
   font-family: var(--font-sans);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -152,7 +186,7 @@
 
 .cmd-item-desc {
   font-family: var(--font-sans);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -175,7 +209,7 @@
 
 .cmd-item.active .cmd-item-desc,
 .cmd-item:hover .cmd-item-desc {
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .cmd-item.active .kbd,
@@ -184,8 +218,14 @@
   color: #FFFFFF;
 }
 
+@media (hover: none) and (pointer: coarse) {
+  .cmd-item .kbd {
+    display: none;
+  }
+}
+
 .cmd-empty {
-  padding: 32px 20px;
+  padding: 28px 16px;
   text-align: center;
   color: var(--text-muted);
   display: flex;
@@ -200,14 +240,18 @@
   justify-content: space-between;
   padding: 10px 16px;
   border-top: 1px solid var(--glass-border-light);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
   background: rgba(0, 0, 0, 0.02);
+  flex-shrink: 0;
 }
+
 .cmd-footer-hints {
   display: flex;
   gap: 12px;
+  flex-wrap: wrap;
 }
+
 .cmd-footer-hints span {
   display: inline-flex;
   align-items: center;
