@@ -40,6 +40,8 @@
   let isStreaming = false;
   let messages = [];
   let panelCreated = false;
+  let previousFocus = null;
+  let vpChatListener = null;
 
   // DOM Elements
   let launcherBtn;
@@ -295,14 +297,42 @@
     else openChat();
   }
 
+  function syncChatViewport() {
+    if (!panelEl || !isOpen) return;
+    const isMobileSheet = window.innerWidth <= 560;
+    if (isMobileSheet && window.visualViewport) {
+      panelEl.style.height = `${window.visualViewport.height}px`;
+      panelEl.style.maxHeight = `${window.visualViewport.height}px`;
+      panelEl.style.top = `${window.visualViewport.offsetTop}px`;
+      scrollToBottom();
+    } else {
+      panelEl.style.height = '';
+      panelEl.style.maxHeight = '';
+      panelEl.style.top = '';
+    }
+  }
+
   function openChat(initialQuery) {
     ensurePanel();
+    previousFocus = document.activeElement;
     isOpen = true;
     panelEl.classList.add('is-open');
+    panelEl.setAttribute('aria-hidden', 'false');
     if (launcherBtn) {
       launcherBtn.classList.add('is-active');
       launcherBtn.setAttribute('aria-expanded', 'true');
     }
+
+    if (window.innerWidth <= 560) {
+      document.body.classList.add('scroll-locked');
+    }
+
+    if (window.visualViewport && !vpChatListener) {
+      vpChatListener = syncChatViewport;
+      window.visualViewport.addEventListener('resize', vpChatListener);
+      window.visualViewport.addEventListener('scroll', vpChatListener);
+    }
+    syncChatViewport();
 
     if (initialQuery && textareaEl) {
       textareaEl.value = initialQuery;
@@ -319,10 +349,28 @@
   function closeChat() {
     if (!isOpen) return;
     isOpen = false;
-    if (panelEl) panelEl.classList.remove('is-open');
+    if (panelEl) {
+      panelEl.classList.remove('is-open');
+      panelEl.setAttribute('aria-hidden', 'true');
+      panelEl.style.height = '';
+      panelEl.style.maxHeight = '';
+      panelEl.style.top = '';
+    }
+    document.body.classList.remove('scroll-locked');
+
+    if (window.visualViewport && vpChatListener) {
+      window.visualViewport.removeEventListener('resize', vpChatListener);
+      window.visualViewport.removeEventListener('scroll', vpChatListener);
+      vpChatListener = null;
+    }
+
     if (launcherBtn) {
       launcherBtn.classList.remove('is-active');
       launcherBtn.setAttribute('aria-expanded', 'false');
+    }
+    if (previousFocus && typeof previousFocus.focus === 'function' && previousFocus !== document.body) {
+      previousFocus.focus();
+    } else if (launcherBtn) {
       launcherBtn.focus();
     }
   }
@@ -442,15 +490,20 @@
   function createLeadCard(arm, title) {
     const card = document.createElement('div');
     card.className = 'codeon-lead-card';
+    const uid = Math.random().toString(36).slice(2, 8);
     card.innerHTML = `
-      <h4>${ICONS.mail} ${title}</h4>
+      <h4>${ICONS.mail} ${escapeHtml(title)}</h4>
       <form class="codeon-lead-form">
-        <input type="text" name="name" class="codeon-lead-input" placeholder="Your name" required />
-        <input type="text" name="contact" class="codeon-lead-input" placeholder="Email or WhatsApp number" required />
-        <input type="text" name="organization" class="codeon-lead-input" placeholder="Company, School, or Organization (optional)" />
-        <input type="text" name="need" class="codeon-lead-input" placeholder="One-line summary of what you need" required />
+        <label class="sr-only" for="lead-name-${uid}">Your name</label>
+        <input id="lead-name-${uid}" type="text" name="name" class="codeon-lead-input" placeholder="Your name" autocomplete="name" minlength="2" required />
+        <label class="sr-only" for="lead-contact-${uid}">Email or WhatsApp number</label>
+        <input id="lead-contact-${uid}" type="text" name="contact" class="codeon-lead-input" placeholder="Email or WhatsApp number" autocomplete="email" minlength="5" required />
+        <label class="sr-only" for="lead-org-${uid}">Company, School, or Organization (optional)</label>
+        <input id="lead-org-${uid}" type="text" name="organization" class="codeon-lead-input" placeholder="Company, School, or Organization (optional)" autocomplete="organization" />
+        <label class="sr-only" for="lead-need-${uid}">One-line summary of what you need</label>
+        <input id="lead-need-${uid}" type="text" name="need" class="codeon-lead-input" placeholder="One-line summary of what you need" minlength="5" required />
         <!-- Spam honeypot field -->
-        <input type="text" name="_hp" style="display:none !important;" tabindex="-1" autocomplete="off" />
+        <input type="text" name="_hp" style="display:none !important;" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <button type="submit" class="codeon-lead-submit">
           Send to Team ${ICONS.arrowRight}
         </button>
@@ -483,8 +536,8 @@
         const data = await res.json();
         if (res.ok) {
           card.innerHTML = `
-            <div style="color:#4ADE80; font-size:13px; line-height:1.5;">
-              ✓ <strong>Inquiry received!</strong> Routed to <strong>${data.destinationEmail || 'our team'}</strong>. We'll be in touch soon.
+            <div class="codeon-lead-success" role="status">
+              ✓ <strong>Inquiry received!</strong> Routed to <strong>${escapeHtml(data.destinationEmail || 'our team')}</strong>. We'll be in touch soon.
             </div>
           `;
         } else {

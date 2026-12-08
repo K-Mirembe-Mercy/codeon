@@ -13,7 +13,23 @@ function isRateLimited(ip) {
   }
   activeTimestamps.push(now);
   rateLimitMap.set(ip, activeTimestamps);
+  if (rateLimitMap.size > 5000) {
+    for (const [key, val] of rateLimitMap.entries()) {
+      if (val.every(t => now - t >= RATE_LIMIT_WINDOW_MS)) {
+        rateLimitMap.delete(key);
+      }
+    }
+  }
   return false;
+}
+
+function isValidContact(value) {
+  const trimmed = value.trim();
+  if (trimmed.length < 5 || trimmed.length > 160) return false;
+  const looksLikeEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+  const digits = trimmed.replace(/\D/g, '');
+  const looksLikePhone = digits.length >= 7 && /^[+\d\s().-]+$/.test(trimmed);
+  return looksLikeEmail || looksLikePhone;
 }
 
 function getCorsHeaders(request) {
@@ -82,23 +98,23 @@ export async function onRequestPost(context) {
   }
 
   // Field validations
-  if (!name || typeof name !== 'string' || name.trim().length < 2) {
+  if (!name || typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 120) {
     return new Response(
-      JSON.stringify({ error: 'Please provide a valid name (at least 2 characters).' }),
+      JSON.stringify({ error: 'Please provide a valid name (2–120 characters).' }),
       { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 
-  if (!contact || typeof contact !== 'string' || contact.trim().length < 5) {
+  if (!contact || typeof contact !== 'string' || !isValidContact(contact)) {
     return new Response(
-      JSON.stringify({ error: 'Please provide an email address or WhatsApp phone number.' }),
+      JSON.stringify({ error: 'Please provide a valid email address or WhatsApp phone number.' }),
       { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 
-  if (!need || typeof need !== 'string' || need.trim().length < 5) {
+  if (!need || typeof need !== 'string' || need.trim().length < 5 || need.trim().length > 2000) {
     return new Response(
-      JSON.stringify({ error: 'Please briefly describe your project or inquiry.' }),
+      JSON.stringify({ error: 'Please briefly describe your project or inquiry (5–2,000 characters).' }),
       { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }

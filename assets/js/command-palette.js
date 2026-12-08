@@ -9,6 +9,17 @@
   let isOpen = false;
   let activeIndex = 0;
   let filteredItems = [];
+  let previousFocus = null;
+  let vpListener = null;
+
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
 
   // Fetch search index
   fetch('data/search-index.json')
@@ -66,26 +77,58 @@
     backdrop.addEventListener('keydown', handleKeydown);
   }
 
+  function syncViewportHeight() {
+    const backdrop = document.getElementById('cmdPaletteBackdrop');
+    if (!backdrop || !isOpen) return;
+    if (window.visualViewport) {
+      backdrop.style.height = `${window.visualViewport.height}px`;
+      backdrop.style.top = `${window.visualViewport.offsetTop}px`;
+    }
+  }
+
   function open() {
     createModal();
     const backdrop = document.getElementById('cmdPaletteBackdrop');
     const input = document.getElementById('cmdInput');
     if (!backdrop || !input) return;
 
+    previousFocus = document.activeElement;
     backdrop.classList.add('is-open');
+    backdrop.setAttribute('aria-hidden', 'false');
     isOpen = true;
     input.value = '';
     renderList('');
+    document.body.classList.add('scroll-locked');
+
+    if (window.visualViewport && !vpListener) {
+      vpListener = syncViewportHeight;
+      window.visualViewport.addEventListener('resize', vpListener);
+      window.visualViewport.addEventListener('scroll', vpListener);
+    }
+    syncViewportHeight();
+
     setTimeout(() => input.focus(), 50);
-    document.body.style.overflow = 'hidden';
   }
 
   function close() {
     const backdrop = document.getElementById('cmdPaletteBackdrop');
-    if (!backdrop) return;
+    if (!backdrop || !isOpen) return;
     backdrop.classList.remove('is-open');
+    backdrop.setAttribute('aria-hidden', 'true');
+    backdrop.style.height = '';
+    backdrop.style.top = '';
     isOpen = false;
-    document.body.style.overflow = '';
+    document.body.classList.remove('scroll-locked');
+
+    if (window.visualViewport && vpListener) {
+      window.visualViewport.removeEventListener('resize', vpListener);
+      window.visualViewport.removeEventListener('scroll', vpListener);
+      vpListener = null;
+    }
+
+    if (previousFocus && typeof previousFocus.focus === 'function') {
+      previousFocus.focus();
+    }
   }
 
   function renderList(query) {
@@ -103,7 +146,7 @@
     if (filteredItems.length === 0) {
       list.innerHTML = `
         <div class="cmd-empty">
-          <p>No results found for "${query}".</p>
+          <p>No results found for "${escapeHtml(query)}".</p>
           <button type="button" class="btn-glass" id="cmdAskGuideBtn">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>
             Ask CodeOn Guide instead
@@ -190,6 +233,24 @@
       close();
       return;
     }
+    if (e.key === 'Tab') {
+      const backdrop = document.getElementById('cmdPaletteBackdrop');
+      if (!backdrop) return;
+      const focusables = backdrop.querySelectorAll(
+        'button:not([disabled]), input:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+      return;
+    }
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActive(activeIndex + 1);
@@ -201,6 +262,12 @@
       return;
     }
     if (e.key === 'Enter') {
+      if (document.activeElement && document.activeElement.id === 'cmdCloseBtn') {
+        return;
+      }
+      if (document.activeElement && document.activeElement.id === 'cmdAskGuideBtn') {
+        return;
+      }
       e.preventDefault();
       if (filteredItems[activeIndex]) {
         executeItem(filteredItems[activeIndex]);
