@@ -43,6 +43,9 @@ const MIME_TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.woff2': 'font/woff2',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
   '.md': 'text/markdown',
@@ -256,14 +259,24 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ success: true, message: 'Received' }));
         return;
       }
-      if (!name || !contact || !need) {
+      if (!name || typeof name !== 'string' || name.trim().length < 2) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ error: 'Name, contact, and need are required.' }));
+        res.end(JSON.stringify({ error: 'Please provide a valid name (at least 2 characters).' }));
+        return;
+      }
+      if (!contact || typeof contact !== 'string' || contact.trim().length < 5) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Please provide a valid email address or WhatsApp phone number.' }));
+        return;
+      }
+      if (!need || typeof need !== 'string' || need.trim().length < 5) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Please briefly describe your project or inquiry.' }));
         return;
       }
       let targetEmail = 'info@codeondigital.com';
-      if (arm === 'school') targetEmail = 'school@codeondigital.com';
-      if (arm === 'chapter') targetEmail = 'chapter@codeondigital.com';
+      if (arm === 'school' || arm === 'outreach') targetEmail = 'school@codeondigital.com';
+      if (arm === 'chapter' || arm === 'events' || arm === 'partner') targetEmail = 'chapter@codeondigital.com';
 
       console.log(`[LEAD RECEIVED] name=${name} arm=${arm || 'agency'} target=${targetEmail}`);
 
@@ -277,11 +290,17 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Static File Serving
-  let filePath = path.join(ROOT_DIR, urlPath === '/' ? 'index.html' : urlPath);
+  // Static File Serving (safe root boundary check)
+  let decodedPath = urlPath === '/' ? 'index.html' : urlPath;
   try {
-    filePath = decodeURIComponent(filePath);
+    decodedPath = decodeURIComponent(decodedPath);
   } catch {}
+  const filePath = path.resolve(ROOT_DIR, '.' + path.sep + decodedPath.replace(/^[/\\]+/, ''));
+  if (!filePath.startsWith(ROOT_DIR)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain' });
+    res.end('403 Forbidden');
+    return;
+  }
 
   fs.stat(filePath, (err, stats) => {
     if (err || !stats.isFile()) {

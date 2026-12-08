@@ -8,11 +8,11 @@
   --codeon-chat-zindex: 99999;
 }
 
-/* Floating Launcher Button */
+/* Floating Launcher Button (mobile-first: clears floating bottom dock < 1024px) */
 .codeon-launcher {
   position: fixed;
-  bottom: 24px;
-  right: 24px;
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  right: max(14px, env(safe-area-inset-right, 0px));
   width: 56px;
   height: 56px;
   min-width: 48px;
@@ -30,6 +30,13 @@
   transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.22s ease, background 0.2s ease;
   padding: 0;
   outline: none;
+}
+
+@media (min-width: 1024px) {
+  .codeon-launcher {
+    bottom: 24px;
+    right: 24px;
+  }
 }
 
 .codeon-launcher:hover {
@@ -74,12 +81,12 @@
 /* Chat Widget Panel Container */
 .codeon-panel {
   position: fixed;
-  bottom: 92px;
-  right: 24px;
+  bottom: calc(152px + env(safe-area-inset-bottom, 0px));
+  right: max(14px, env(safe-area-inset-right, 0px));
   width: 384px;
-  height: 570px;
-  max-width: calc(100vw - 32px);
-  max-height: calc(100vh - 110px);
+  height: 540px;
+  max-width: calc(100vw - 28px);
+  max-height: calc(100dvh - 172px - env(safe-area-inset-bottom, 0px));
   background: var(--glass-chrome-bg, var(--surface, #FFFFFF));
   -webkit-backdrop-filter: blur(28px) saturate(140%);
   backdrop-filter: blur(28px) saturate(140%);
@@ -89,21 +96,33 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  z-index: var(--codeon-chat-zindex);
+  z-index: calc(var(--codeon-chat-zindex) + 1);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transform: translateY(16px) scale(0.96);
   transform-origin: bottom right;
-  transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease;
+  transition: opacity 0.24s ease, visibility 0.24s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   color: var(--text, #0C111A);
   box-sizing: border-box;
+}
+
+@media (min-width: 1024px) {
+  .codeon-panel {
+    bottom: 92px;
+    right: 24px;
+    height: 570px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100dvh - 112px);
+  }
 }
 
 .codeon-panel * { box-sizing: border-box; }
 
 .codeon-panel.is-open {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
   transform: translateY(0) scale(1);
 }
@@ -172,11 +191,11 @@
   background: transparent;
   border: 1px solid transparent;
   color: var(--text-muted, #525A6C);
-  width: 34px;
-  height: 34px;
-  min-width: 34px;
-  min-height: 34px;
-  border-radius: 8px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -405,16 +424,22 @@
 
 .codeon-lead-input {
   width: 100%;
-  padding: 8px 10px;
+  padding: 10px 12px;
   background: var(--surface, #FFFFFF);
   border: 1px solid var(--border, rgba(12, 17, 26, 0.15));
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--text, #0C111A);
-  font-size: 12.5px;
+  font-size: 1rem;
   outline: none;
   font-family: inherit;
   transition: border-color 0.18s;
-  min-height: 38px;
+  min-height: 44px;
+}
+
+.codeon-lead-success {
+  color: var(--status-success-text, #15803D);
+  font-size: 0.85rem;
+  line-height: 1.5;
 }
 
 .codeon-lead-input:focus {
@@ -512,12 +537,12 @@
   outline: none;
   color: var(--text, #0C111A);
   font-family: inherit;
-  font-size: 13.5px;
+  font-size: 1rem;
   line-height: 1.45;
   resize: none;
-  max-height: 90px;
-  padding: 6px 0;
-  min-height: 34px;
+  max-height: 96px;
+  padding: 8px 0;
+  min-height: 44px;
 }
 
 .codeon-textarea::placeholder {
@@ -616,17 +641,28 @@
     left: 0;
     top: 0;
     width: 100vw;
-    height: 100%;
+    height: 100dvh;
     max-width: 100vw;
-    max-height: 100%;
+    max-height: 100dvh;
     border-radius: 0;
     border: none;
     transform: translateY(100%);
     box-shadow: none;
   }
 
+  .codeon-header {
+    padding-top: max(12px, env(safe-area-inset-top, 0px));
+  }
+
+  .codeon-footer {
+    padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  }
+
   .codeon-panel.is-open { transform: translateY(0); }
-  .codeon-launcher { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); right: 16px; }
+  .codeon-launcher {
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+    right: max(14px, env(safe-area-inset-right, 0px));
+  }
 }
 
 /* Respect Reduced Motion */
