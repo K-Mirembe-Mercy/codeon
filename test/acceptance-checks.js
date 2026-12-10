@@ -222,7 +222,7 @@ async function runTests() {
   assert(!themeJs.includes('sk-ant-'), 'theme.js has no Anthropic API key');
   assert(themeJs.includes('codeon-theme'), 'theme.js uses localStorage key codeon-theme');
   assert(themeJs.includes('data-theme'), 'theme.js sets data-theme attribute');
-  assert(themeJs.includes('prefers-color-scheme'), 'theme.js respects OS system preference');
+  assert(!themeJs.includes('prefers-color-scheme'), 'theme.js keeps light as default regardless of OS preference');
   assert(themeJs.includes('storage'), 'theme.js syncs across tabs via storage event');
 
   const stylesCss = fs.readFileSync(path.join(ROOT_DIR, 'styles.css'), 'utf8');

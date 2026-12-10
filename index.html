@@ -24,10 +24,7 @@
     document.documentElement.classList.add('no-transitions');
     try {
       var saved = localStorage.getItem('codeon-theme');
-      var theme = saved;
-      if (!theme || theme === 'system') {
-        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
+      var theme = saved === 'dark' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', theme);
     } catch(e) {}
   })();
