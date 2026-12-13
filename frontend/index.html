@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CodeOn Ventures — Build. Solve. Belong.</title>
+<meta name="description" content="CodeOn Ventures Ltd brings together technology solutions, innovation and community in Kampala, Uganda — a student dev agency, school coding outreach and hackathons.">
+<link rel="canonical" href="https://codeondigital.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CodeOn Ventures">
+<meta property="og:title" content="CodeOn Ventures — Build. Solve. Belong.">
+<meta property="og:description" content="Building technology. Solving real problems. Creating opportunities.">
+<meta property="og:url" content="https://codeondigital.com/">
+<meta property="og:image" content="https://codeondigital.com/images/logo-dark.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F9F9F7">
+<script>
+  (function () {
+    // Light is the default. Dark only after an explicit visitor choice.
+    document.documentElement.classList.add('no-transitions');
+    try {
+      var saved = localStorage.getItem('codeon-theme');
+      document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "CodeOn Ventures Ltd",
+  "slogan": "Build. Solve. Belong.",
+  "url": "https://codeondigital.com",
+  "logo": "https://codeondigital.com/images/logo-dark.png",
+  "founder": { "@type": "Person", "name": "Kafeero Mirembe Mercy" },
+  "sameAs": ["https://www.youtube.com/@Codeon-h1i", "https://x.com/CodeOn_UG", "https://tiktok.com/@buildwithcodeon"],
+  "address": { "@type": "PostalAddress", "addressLocality": "Kampala", "addressCountry": "UG" },
+  "contactPoint": [
+    { "@type": "ContactPoint", "email": "info@codeondigital.com", "contactType": "customer service" },
+    { "@type": "ContactPoint", "telephone": "+256 777 435942", "contactType": "customer service", "availableLanguage": "English" }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="/assets/home/inter.woff2" crossorigin>
+<link rel="icon" type="image/png" href="/images/logo-dark.png">
+</head>
+<body>
+<div id="root"></div>
+<noscript>CodeOn Ventures Ltd — Build. Solve. Belong. Please enable JavaScript to view this site. Email info@codeondigital.com · WhatsApp +256 777 435942.</noscript>
+<script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
