@@ -1070,58 +1070,313 @@ html[data-theme="dark"] body {
 .site-footer__legal a:hover { color: var(--text); text-decoration: underline; }
 
 /* ==========================================================================
-   6. Chat Widget FAQ Drawer & Quick Replies
+   6. Chat Widget Appearance, High-Contrast Bubbles & Compact Quick Chips
    ========================================================================== */
+.codeon-launcher {
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  right: max(20px, env(safe-area-inset-right, 0px));
+}
+
+.codeon-panel {
+  width: min(440px, calc(100vw - 24px));
+  height: min(650px, calc(100dvh - 108px));
+  max-height: calc(100dvh - 108px);
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.34);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-theme="dark"] .codeon-panel {
+  background: #0b1222;
+  color: #f1f5f9;
+  border-color: rgba(148, 197, 255, 0.24);
+  box-shadow: 0 24px 64px -10px rgba(0, 0, 0, 0.78);
+}
+
+.codeon-header {
+  background: #0f172a;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 12px 14px;
+}
+
+.codeon-header-title h3 { color: #ffffff; font-size: 15px; }
+.codeon-header-title span { color: #cbd5e1; font-size: 11px; }
+
+.codeon-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(147, 197, 253, 0.4);
+  flex-shrink: 0;
+}
 .codeon-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+.codeon-avatar-status {
+  background: #22c55e;
+  border-color: #0f172a;
+  width: 10px;
+  height: 10px;
+}
+
+.codeon-header .codeon-btn-icon {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  color: #e2e8f0;
+  border-radius: 8px;
+}
+.codeon-header .codeon-btn-icon:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+}
 
 .codeon-faq-toggle {
-  padding: 5px 10px;
+  padding: 6px 11px;
   border-radius: var(--r-pill);
-  border: 1px solid var(--glass-border);
-  background: var(--glass-card-bg);
-  color: var(--text);
-  font-size: 0.74rem;
+  border: 1px solid rgba(148, 197, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
 }
-.codeon-faq-toggle.is-active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.codeon-faq-toggle:hover { background: rgba(255, 255, 255, 0.2); }
+.codeon-faq-toggle.is-active { background: #2563eb; color: #ffffff; border-color: #60a5fa; }
 
-.codeon-quick-bar {
+.codeon-fallback-bar {
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 6px 14px;
+}
+.codeon-fallback-bar span { color: #475569; }
+.codeon-fallback-link { color: #1d4ed8; font-weight: 600; }
+
+[data-theme="dark"] .codeon-fallback-bar {
+  background: #0f192d;
+  border-bottom-color: rgba(148, 197, 255, 0.14);
+}
+[data-theme="dark"] .codeon-fallback-bar span { color: #94a3b8; }
+[data-theme="dark"] .codeon-fallback-link { color: #7dd3fc; }
+
+/* Generous, high-contrast messages viewport */
+.codeon-messages {
+  flex: 1 1 auto;
+  min-height: 240px;
+  padding: 16px;
+  gap: 12px;
+  background: #f4f6fa;
+}
+
+[data-theme="dark"] .codeon-messages {
+  background: #070d1a;
+}
+
+.codeon-msg {
+  max-width: 92%;
+  font-size: 14.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.codeon-msg-user {
+  background: #1d4ed8;
+  color: #ffffff;
+  padding: 10px 14px;
+  border-radius: 16px 16px 4px 16px;
+  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
+}
+
+.codeon-msg-assistant {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  padding: 12px 15px;
+  border-radius: 16px 16px 16px 4px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+.codeon-msg-assistant p,
+.codeon-msg-assistant li { color: #0f172a; }
+.codeon-msg-assistant strong { color: #020617; font-weight: 700; }
+.codeon-msg-assistant a { color: #1d4ed8; font-weight: 600; }
+
+[data-theme="dark"] .codeon-msg-assistant {
+  background: #16233a;
+  color: #f1f5f9;
+  border-color: rgba(148, 197, 255, 0.28);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+[data-theme="dark"] .codeon-msg-assistant p,
+[data-theme="dark"] .codeon-msg-assistant li { color: #f1f5f9; }
+[data-theme="dark"] .codeon-msg-assistant strong { color: #ffffff; }
+[data-theme="dark"] .codeon-msg-assistant a { color: #7dd3fc; }
+
+/* Compact inline link pills inside assistant replies */
+.codeon-msg .codeon-chips {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 8px 14px;
-  border-top: 1px solid var(--glass-border-light);
+  margin-top: 10px;
+  width: auto;
 }
 
+/* Override legacy full-width 48px chips into compact horizontal pills */
+.codeon-quick-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+.codeon-quick-bar::-webkit-scrollbar { display: none; }
+
+[data-theme="dark"] .codeon-quick-bar {
+  background: #0f192d;
+  border-top-color: rgba(148, 197, 255, 0.14);
+}
+
+.codeon-panel .codeon-chip {
+  width: auto;
+  min-height: 30px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: none;
+  background: #ffffff;
+  color: #1e3a8a;
+  border: 1px solid #cbd5e1;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.codeon-panel .codeon-chip:hover {
+  transform: none;
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+[data-theme="dark"] .codeon-panel .codeon-chip {
+  background: #1b2b48;
+  color: #e0f2fe;
+  border-color: rgba(148, 197, 255, 0.28);
+}
+
+[data-theme="dark"] .codeon-panel .codeon-chip:hover {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+/* Compact input footer */
+.codeon-footer {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  padding: 8px 12px;
+  gap: 4px;
+}
+
+.codeon-input-row {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 4px 6px 4px 12px;
+}
+
+.codeon-textarea {
+  min-height: 36px;
+  max-height: 84px;
+  padding: 7px 0;
+  font-size: 14.5px;
+  color: #0f172a;
+}
+.codeon-textarea::placeholder { color: #64748b; }
+
+.codeon-send-btn {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 9px;
+}
+
+.codeon-input-meta { color: #64748b; font-size: 10.5px; }
+
+[data-theme="dark"] .codeon-footer {
+  background: #0b1222;
+  border-top-color: rgba(148, 197, 255, 0.14);
+}
+[data-theme="dark"] .codeon-input-row {
+  background: #111c33;
+  border-color: rgba(148, 197, 255, 0.24);
+}
+[data-theme="dark"] .codeon-textarea { color: #f8fafc; }
+[data-theme="dark"] .codeon-textarea::placeholder { color: #94a3b8; }
+[data-theme="dark"] .codeon-input-meta { color: #94a3b8; }
+
+[data-theme="dark"] .codeon-typing {
+  background: #16233a;
+  border-color: rgba(148, 197, 255, 0.28);
+}
+[data-theme="dark"] .codeon-typing span { background: #cbd5e1; }
+
+/* FAQ Drawer inside chat panel */
 .codeon-faq-drawer {
-  flex: 1;
-  min-height: 0;
+  flex: 1 1 auto;
+  min-height: 240px;
   display: flex;
   flex-direction: column;
+  background: #f4f6fa;
 }
+[data-theme="dark"] .codeon-faq-drawer { background: #070d1a; }
 
 .codeon-faq-search {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  border-bottom: 1px solid var(--glass-border-light);
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  color: #475569;
 }
 .codeon-faq-search input {
   flex: 1;
   border: 0;
   background: transparent;
-  color: var(--text);
+  color: #0f172a;
   outline: none;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 14px;
 }
+[data-theme="dark"] .codeon-faq-search {
+  background: #0f192d;
+  border-bottom-color: rgba(148, 197, 255, 0.16);
+  color: #cbd5e1;
+}
+[data-theme="dark"] .codeon-faq-search input { color: #f8fafc; }
 
 .codeon-faq-list {
   flex: 1;
   overflow-y: auto;
-  padding: 8px 12px;
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1133,16 +1388,34 @@ html[data-theme="dark"] body {
   justify-content: space-between;
   gap: 10px;
   text-align: left;
-  padding: 9px 12px;
+  padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-card-bg);
-  color: var(--text);
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 13.5px;
   cursor: pointer;
 }
-.codeon-faq-item:hover { border-color: var(--accent); background: var(--glass-card-hover-bg); }
+.codeon-faq-item:hover { border-color: #2563eb; background: #eff6ff; }
+
+[data-theme="dark"] .codeon-faq-item {
+  background: #16233a;
+  border-color: rgba(148, 197, 255, 0.24);
+  color: #f1f5f9;
+}
+[data-theme="dark"] .codeon-faq-item:hover { border-color: #60a5fa; background: #1e2f4d; }
+
+@media (max-width: 520px) {
+  .codeon-panel {
+    width: calc(100vw - 16px);
+    height: min(620px, calc(100dvh - 96px));
+    max-height: calc(100dvh - 96px);
+    right: 8px;
+    bottom: 78px;
+  }
+  .codeon-launcher { right: 12px; bottom: 14px; }
+}
 
 /* ==========================================================================
    7. Admin CMS Console
