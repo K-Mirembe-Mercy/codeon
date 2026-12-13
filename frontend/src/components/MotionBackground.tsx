@@ -1,0 +1,25 @@
+import { useTheme } from '../lib/theme';
+
+/**
+ * Site background.
+ * - Light theme (default): the original CodeOn artwork (assets/home/background.jpg), static.
+ * - Dark theme: the blue glass-corridor artwork in continuous, looping motion -
+ *   slow drift/zoom of the photo + sweeping light beams + a pulsing glow.
+ *   Fully static when the visitor prefers reduced motion.
+ */
+export function MotionBackground() {
+  const theme = useTheme();
+  if (theme !== 'dark') return <div className="site-bg site-bg--light" aria-hidden="true" />;
+  return (
+    <div className="site-bg site-bg--dark" aria-hidden="true">
+      <div className="mbg-photo" />
+      <div className="mbg-photo mbg-photo--mirror" />
+      <div className="mbg-beams" />
+      <div className="mbg-beams mbg-beams--slow" />
+      <div className="mbg-sweep" />
+      <div className="mbg-glow" />
+      <div className="mbg-floor" />
+      <div className="mbg-vignette" />
+    </div>
+  );
+}
