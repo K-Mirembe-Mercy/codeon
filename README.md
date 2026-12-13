@@ -5,7 +5,7 @@
 Full-stack web application and CMS for **CodeOn Ventures Ltd.**, built with **React + Vite + TypeScript** (`frontend/`) and **Python FastAPI + SQLAlchemy Async + PostgreSQL/SQLite** (`backend/`).
 
 ## Key Documentation
-- **[CHANGES_AND_ISSUES_RESOLVED.md](CHANGES_AND_ISSUES_RESOLVED.md)** — Complete log of all issues worked on and resolved by **Arinde Maurice** + verification summary.
+- **[Resolved Issues (#19–#23)](https://github.com/K-Mirembe-Mercy/codeon/issues?q=is%3Aissue+is%3Aclosed)** — All 50 resolved issues worked on by **Arinde Maurice** (`@arindemaurice`), tracked in the GitHub Issues tab.
 - **[BACKEND_GUIDE.md](BACKEND_GUIDE.md)** — How to work with the FastAPI backend, `/admin` CMS portal, uploads, AI chat, and API endpoints over the website.
 - **[DEPLOYMENT.md](DEPLOYMENT.md)** — Step-by-step hosting guide for **Neon PostgreSQL**, **Render**, **Cloudflare Pages**, and **UptimeRobot**.
 
@@ -44,7 +44,6 @@ codeon-main/
 │   └── vite.config.ts
 ├── setup-dev.ps1             # One-command Windows environment setup
 ├── setup-dev.sh              # One-command macOS/Linux environment setup
-├── CHANGES_AND_ISSUES_RESOLVED.md
 ├── BACKEND_GUIDE.md
 ├── DEPLOYMENT.md
 └── .gitignore
