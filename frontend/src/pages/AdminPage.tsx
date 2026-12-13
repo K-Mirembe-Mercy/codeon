@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from '../components/Icon';
-import { api, resolveUrl, tokenStore, withSlowNotice } from '../lib/api';
+import { api, ApiError, resolveUrl, tokenStore, withSlowNotice } from '../lib/api';
 import { useSeo } from '../lib/seo';
 import { useSiteData } from '../lib/siteData';
 import type {
@@ -100,6 +100,8 @@ function UploadField({ label, value, accept, onChange }: { label: string; value:
     }
   };
 
+  const isImage = /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(value) || value.startsWith('/api/media/');
+
   return (
     <div className="form-group">
       <span className="form-label">{label}</span>
@@ -109,7 +111,18 @@ function UploadField({ label, value, accept, onChange }: { label: string; value:
           <Icon name="upload" size={16} /> {busy ? 'Uploading…' : 'Upload'}
           <input type="file" accept={accept || 'image/*,application/pdf'} hidden onChange={handleFile} disabled={busy} />
         </label>
+        {value && (
+          <button type="button" className="btn-glass" onClick={() => onChange('')} aria-label="Clear file">
+            <Icon name="close" size={15} />
+          </button>
+        )}
       </div>
+      {value && isImage && (
+        <div className="upload-thumb">
+          <img src={resolveUrl(value)} alt="Preview" />
+          <span className="muted mono" style={{ fontSize: '0.78rem' }}>{value}</span>
+        </div>
+      )}
       {err && <span className="field-error">{err}</span>}
     </div>
   );
@@ -161,6 +174,16 @@ export function AdminPage() {
     window.setTimeout(() => setNotice(''), 4000);
   };
 
+  const handleApiError = useCallback((ex: unknown) => {
+    if (ex instanceof ApiError && ex.status === 401) {
+      tokenStore.clear();
+      setUser(null);
+      setLoginErr('Your session expired. Please sign in again.');
+      return;
+    }
+    setErr((ex as Error).message);
+  }, []);
+
   const loadAll = useCallback(async () => {
     try {
       const [sum, imp, pt, pr, ev, ar, tm, ga, dc, md, ld, st] = await Promise.all([
@@ -190,9 +213,9 @@ export function AdminPage() {
       setLeads(ld);
       setSettingsMap(st);
     } catch (ex) {
-      setErr((ex as Error).message);
+      handleApiError(ex);
     }
-  }, []);
+  }, [handleApiError]);
 
   useEffect(() => {
     const t = tokenStore.get();
@@ -257,7 +280,7 @@ export function AdminPage() {
       clear();
       await syncAfter(`${label} saved.`);
     } catch (ex) {
-      setErr((ex as Error).message);
+      handleApiError(ex);
     }
   };
 
@@ -267,7 +290,7 @@ export function AdminPage() {
       await api(`/api/admin/${endpoint}/${id}`, { method: 'DELETE', auth: true });
       await syncAfter(`${label} deleted.`);
     } catch (ex) {
-      setErr((ex as Error).message);
+      handleApiError(ex);
     }
   };
 
@@ -382,7 +405,7 @@ export function AdminPage() {
                 await api('/api/admin/impact', { method: 'PUT', body: impact, auth: true });
                 await syncAfter('Impact counters updated.');
               } catch (ex) {
-                setErr((ex as Error).message);
+                handleApiError(ex);
               }
             }}
           >
@@ -769,35 +792,45 @@ export function AdminPage() {
               </div>
             </div>
             <div className="admin-list">
-              {leads
-                .filter((l) => leadFilter === 'All' || l.enquiry_type === leadFilter)
-                .map((l) => (
-                  <div key={l.id} className="glass-card card-pad">
-                    <div className="section-head" style={{ marginBottom: 6 }}>
-                      <div>
-                        <strong>{l.full_name}</strong> · <a href={`mailto:${l.email}`}>{l.email}</a>
-                        {l.organization && <span className="muted"> · {l.organization}</span>}
+              {leads.filter((l) => leadFilter === 'All' || l.enquiry_type === leadFilter).length === 0 ? (
+                <div className="glass-card card-pad muted">
+                  No enquiries under “{leadFilter}” yet.
+                </div>
+              ) : (
+                leads
+                  .filter((l) => leadFilter === 'All' || l.enquiry_type === leadFilter)
+                  .map((l) => (
+                    <div key={l.id} className="glass-card card-pad">
+                      <div className="section-head" style={{ marginBottom: 6 }}>
+                        <div>
+                          <strong>{l.full_name}</strong> · <a href={`mailto:${l.email}`}>{l.email}</a>
+                          {l.organization && <span className="muted"> · {l.organization}</span>}
+                        </div>
+                        <div className="admin-row__actions">
+                          <span className="badge">{l.enquiry_type}</span>
+                          {!l.is_read && <span className="badge badge-clay">Unread</span>}
+                          <button
+                            type="button"
+                            className="btn-glass"
+                            onClick={async () => {
+                              try {
+                                await api(`/api/admin/leads/${l.id}`, { method: 'PUT', body: { is_read: !l.is_read }, auth: true });
+                                await loadAll();
+                              } catch (ex) {
+                                handleApiError(ex);
+                              }
+                            }}
+                          >
+                            {l.is_read ? 'Mark unread' : 'Mark read'}
+                          </button>
+                          <button type="button" className="btn-glass" onClick={() => void removeCrud('leads', l.id, 'enquiry')}><Icon name="trash" size={15} /></button>
+                        </div>
                       </div>
-                      <div className="admin-row__actions">
-                        <span className="badge">{l.enquiry_type}</span>
-                        {!l.is_read && <span className="badge badge-clay">Unread</span>}
-                        <button
-                          type="button"
-                          className="btn-glass"
-                          onClick={async () => {
-                            await api(`/api/admin/leads/${l.id}`, { method: 'PUT', body: { is_read: !l.is_read }, auth: true });
-                            await loadAll();
-                          }}
-                        >
-                          {l.is_read ? 'Mark unread' : 'Mark read'}
-                        </button>
-                        <button type="button" className="btn-glass" onClick={() => void removeCrud('leads', l.id, 'enquiry')}><Icon name="trash" size={15} /></button>
-                      </div>
+                      <p style={{ margin: '6px 0 4px' }}>{l.message}</p>
+                      <div className="mono muted" style={{ fontSize: '0.78rem' }}>{new Date(l.created_at).toLocaleString()}</div>
                     </div>
-                    <p style={{ margin: '6px 0 4px' }}>{l.message}</p>
-                    <div className="mono muted" style={{ fontSize: '0.78rem' }}>{new Date(l.created_at).toLocaleString()}</div>
-                  </div>
-                ))}
+                  ))
+              )}
             </div>
           </div>
         )}
@@ -813,7 +846,7 @@ export function AdminPage() {
                   await api('/api/admin/settings', { method: 'PUT', body: settingsMap, auth: true });
                   await syncAfter('Site settings saved.');
                 } catch (ex) {
-                  setErr((ex as Error).message);
+                  handleApiError(ex);
                 }
               }}
             >
@@ -851,7 +884,7 @@ export function AdminPage() {
                   setPwForm({ current_password: '', new_password: '' });
                   flash('Password changed.');
                 } catch (ex) {
-                  setErr((ex as Error).message);
+                  handleApiError(ex);
                 }
               }}
             >

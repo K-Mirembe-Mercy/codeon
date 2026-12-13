@@ -98,15 +98,18 @@ export function ChatWidget() {
     }
   };
 
+  const sendRef = useRef(send);
+  sendRef.current = send;
+
   useEffect(() => {
     const onOpen = (e: Event) => {
       setOpen(true);
       const q = (e as CustomEvent).detail as string;
-      if (q) void send(q);
+      if (q) void sendRef.current(q);
     };
     window.addEventListener(OPEN_EVT, onOpen);
     return () => window.removeEventListener(OPEN_EVT, onOpen);
-  });
+  }, []);
 
   const reset = () => {
     setMsgs([GREETING]);

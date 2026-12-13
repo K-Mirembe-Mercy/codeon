@@ -90,7 +90,7 @@ export function HomePage() {
               </div>
               {codeOut ? (
                 <pre className="code-card__pre code-card__out" aria-live="polite">
-                  {`> We build software\n> We solve problems\n> We belong to each other\n\n// Kampala · 27 schools · 6 universities`}
+                  {`> We build software\n> We solve problems\n> We belong to each other\n\n// Kampala · ${data.impact.schools} schools · ${data.impact.universities} universities`}
                 </pre>
               ) : (
                 <pre className="code-card__pre">

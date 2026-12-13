@@ -320,7 +320,8 @@ async def media_file(media_id: int, filename: str, db: AsyncSession = Depends(ge
     asset = await db.get(MediaAsset, media_id)
     if asset is None:
         raise HTTPException(404, "File not found")
-    disposition = "inline" if asset.content_type.startswith("image/") else f'inline; filename="{asset.filename}"'
+    safe_name = re.sub(r"[^A-Za-z0-9._-]+", "-", asset.filename).strip("-") or "file"
+    disposition = "inline" if asset.content_type.startswith("image/") else f'inline; filename="{safe_name}"'
     return Response(content=asset.data, media_type=asset.content_type, headers={
         "Cache-Control": "public, max-age=31536000, immutable", "Content-Disposition": disposition})
 
