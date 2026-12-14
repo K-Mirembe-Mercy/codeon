@@ -4,7 +4,7 @@ import { Icon } from './Icon';
 
 export function Footer() {
   const s = useSettings();
-  const year = new Date().getFullYear();
+  const year = Math.max(2027, new Date().getFullYear());
   return (
     <footer className="site-footer glass-chrome">
       <div className="site-footer__grid">
