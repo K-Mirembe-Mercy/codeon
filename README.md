@@ -38,7 +38,8 @@ codeon-main/
 │   │   ├── lib/              # api.ts, assistantMatcher.ts, siteData.tsx, theme.ts, seo.ts, markdown.tsx, types.ts
 │   │   ├── pages/            # 16+ routes including /admin CMS portal
 │   │   └── styles/           # Preserved legacy glass CSS + expanded app.css
-│   ├── .nvmrc                # Node 20
+│   ├── .node-version         # Node 24.24.0 (Render default)
+│   ├── .nvmrc                # Node 24.24.0
 │   ├── .env.example
 │   ├── package.json
 │   └── vite.config.ts
