@@ -113,7 +113,7 @@ export function TeamPage() {
           <div className="glass-card card-pad-lg section-block">
             <div className="founder-grid">
               <div className="founder-media">
-                <Img src={founder.image_url} alt={founder.name} label="[Official Founder Photo — Upload via /admin]" />
+                <Img src={founder.image_url || '/images/founder_mercy.jpg'} alt={founder.name} eager />
               </div>
               <div>
                 <span className="badge badge-clay" style={{ marginBottom: 10 }}>{founder.role} · {founder.arm}</span>
