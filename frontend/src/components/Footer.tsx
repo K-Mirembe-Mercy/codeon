@@ -44,9 +44,10 @@ export function Footer() {
             <div className="footer-reg__title"><Icon name="shield" size={15} /> URSB Registration</div>
             <div>{s.company_name?.toUpperCase()}</div>
             {s.ursb_reg_no && <div className="mono">Reg. No. {s.ursb_reg_no}</div>}
-            <div className="footer-reg__note">Verification pending — certificate available on request.</div>
+            <div className="footer-reg__note">Verified registered entity — certificate available on request.</div>
           </div>
           <div className="footer-socials-row">
+            <a href={s.linkedin_url || 'https://www.linkedin.com/company/codeon-ventures/'} target="_blank" rel="noopener">LinkedIn</a>
             {s.youtube_url && <a href={s.youtube_url} target="_blank" rel="noopener">YouTube</a>}
             {s.x_url && <a href={s.x_url} target="_blank" rel="noopener">X</a>}
             {s.tiktok_url && <a href={s.tiktok_url} target="_blank" rel="noopener">TikTok</a>}

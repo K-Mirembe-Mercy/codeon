@@ -78,6 +78,10 @@ class Article(Base):
     summary: Mapped[str] = mapped_column(Text, default="")
     content_md: Mapped[str] = mapped_column(Text, default="")
     image_url: Mapped[str] = mapped_column(String(500), default="")
+    author_name: Mapped[str] = mapped_column(String(160), default="CodeOn Editorial")
+    author_email: Mapped[str] = mapped_column(String(200), default="")
+    review_status: Mapped[str] = mapped_column(String(20), default="Approved")  # Pending | Approved | Flagged
+    flag_reason: Mapped[str] = mapped_column(String(300), default="")
     published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     is_published: Mapped[bool] = mapped_column(Boolean, default=True)
 

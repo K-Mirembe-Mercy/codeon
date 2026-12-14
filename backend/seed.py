@@ -7,12 +7,12 @@ import logging
 import re
 from datetime import datetime, timezone
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth import hash_password
 from config import settings
-from database import Base, SessionLocal, engine
+from database import IS_SQLITE, Base, SessionLocal, engine
 from models import (AdminUser, Article, Document, Event, GalleryPhoto, ImpactMetric,
                     Partner, Project, SiteSetting, TeamMember)
 
@@ -35,7 +35,8 @@ DEFAULT_SETTINGS: dict[str, str] = {
     "whatsapp_url": "https://wa.me/256777435942",
     "address": "Kampala, Uganda",
     "ursb_reg_no": "80043215742576",
-    "ursb_note": "CodeOn Ventures Ltd is registered with the Uganda Registration Services Bureau (URSB). Full certificate details are being verified and are available on request.",
+    "ursb_note": "CodeOn Ventures Ltd. is a verified registered company with the Uganda Registration Services Bureau (URSB), Reg. No. 80043215742576. Certificate available on request.",
+    "linkedin_url": "https://www.linkedin.com/company/codeon-ventures/",
     "youtube_url": "https://www.youtube.com/@Codeon-h1i",
     "x_url": "https://x.com/CodeOn_UG",
     "tiktok_url": "https://tiktok.com/@buildwithcodeon",
@@ -177,10 +178,12 @@ async def _empty(db: AsyncSession, model) -> bool:
 
 
 async def seed(db: AsyncSession) -> None:
-    existing_keys = set((await db.execute(select(SiteSetting.key))).scalars().all())
+    existing_rows = {r.key: r for r in (await db.execute(select(SiteSetting))).scalars().all()}
     for key, value in DEFAULT_SETTINGS.items():
-        if key not in existing_keys:
+        if key not in existing_rows:
             db.add(SiteSetting(key=key, value=value))
+    if "ursb_note" in existing_rows and "being verified" in existing_rows["ursb_note"].value.lower():
+        existing_rows["ursb_note"].value = DEFAULT_SETTINGS["ursb_note"]
 
     if await _empty(db, ImpactMetric):
         db.add(ImpactMetric(
@@ -232,8 +235,29 @@ async def seed(db: AsyncSession) -> None:
     await db.commit()
 
 
+ARTICLE_NEW_COLUMNS = [
+    ("author_name", "VARCHAR(160)", "'CodeOn Editorial'"),
+    ("author_email", "VARCHAR(200)", "''"),
+    ("review_status", "VARCHAR(20)", "'Approved'"),
+    ("flag_reason", "VARCHAR(300)", "''"),
+]
+
+
+async def _migrate_schema(conn) -> None:
+    """Safely add new columns to existing PostgreSQL / SQLite tables without losing data."""
+    if IS_SQLITE:
+        existing = {row[1] for row in (await conn.execute(text("PRAGMA table_info(articles)"))).fetchall()}
+        for col, typ, default in ARTICLE_NEW_COLUMNS:
+            if col not in existing:
+                await conn.execute(text(f"ALTER TABLE articles ADD COLUMN {col} {typ} NOT NULL DEFAULT {default}"))
+    else:
+        for col, typ, default in ARTICLE_NEW_COLUMNS:
+            await conn.execute(text(f"ALTER TABLE articles ADD COLUMN IF NOT EXISTS {col} {typ} NOT NULL DEFAULT {default}"))
+
+
 async def init_db() -> None:
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await _migrate_schema(conn)
     async with SessionLocal() as db:
         await seed(db)

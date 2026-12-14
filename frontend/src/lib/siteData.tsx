@@ -21,13 +21,20 @@ function readCache(): SiteData | null {
 }
 
 function merge(incoming: Partial<SiteData>): SiteData {
+  const rawSettings = { ...fallbackData.settings, ...(incoming.settings || {}) };
+  if (rawSettings.ursb_note && /being verified/i.test(rawSettings.ursb_note)) {
+    rawSettings.ursb_note = fallbackData.settings.ursb_note;
+  }
+  if (!rawSettings.linkedin_url) {
+    rawSettings.linkedin_url = fallbackData.settings.linkedin_url;
+  }
   const team = (incoming.team || fallbackData.team).map((m) =>
     m.is_founder && !m.image_url ? { ...m, image_url: '/images/founder_mercy.jpg' } : m,
   );
   return {
     ...fallbackData,
     ...incoming,
-    settings: { ...fallbackData.settings, ...(incoming.settings || {}) },
+    settings: rawSettings,
     impact: { ...fallbackData.impact, ...(incoming.impact || {}) },
     partners: incoming.partners || fallbackData.partners,
     team,

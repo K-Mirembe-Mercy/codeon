@@ -41,6 +41,7 @@ interface Summary {
   projects: number;
   events: number;
   articles: number;
+  pending_articles?: number;
   team: number;
   gallery: number;
   documents: number;
@@ -166,6 +167,7 @@ export function AdminPage() {
   const [galleryDraft, setGalleryDraft] = useState<Partial<GalleryPhoto> | null>(null);
   const [docDraft, setDocDraft] = useState<Partial<DocumentItem> | null>(null);
   const [leadFilter, setLeadFilter] = useState('All');
+  const [articleFilter, setArticleFilter] = useState<'All' | 'Pending' | 'Approved' | 'Flagged'>('All');
   const [pwForm, setPwForm] = useState({ current_password: '', new_password: '' });
 
   const flash = (msg: string) => {
@@ -365,6 +367,7 @@ export function AdminPage() {
             >
               {t.label}
               {t.id === 'leads' && summary && summary.unread_leads > 0 ? ` (${summary.unread_leads})` : ''}
+              {t.id === 'articles' && summary && (summary.pending_articles || 0) > 0 ? ` (${summary.pending_articles} pending)` : ''}
             </button>
           ))}
         </div>
@@ -380,7 +383,7 @@ export function AdminPage() {
               ['Past Partners (Active)', `${activePartnerCount} active`, 'partners'],
               ['Work / Projects', `${summary.projects} items`, 'projects'],
               ['Events', `${summary.events} events`, 'events'],
-              ['Articles', `${summary.articles} stories`, 'articles'],
+              ['Articles', `${summary.articles} stories${(summary.pending_articles || 0) > 0 ? ` (${summary.pending_articles} pending review)` : ''}`, 'articles'],
               ['Team Profiles', `${summary.team} profiles`, 'team'],
               ['Gallery Photos', `${summary.gallery} photos`, 'gallery'],
               ['Documents', `${summary.documents} files`, 'documents'],
@@ -579,43 +582,132 @@ export function AdminPage() {
           </div>
         )}
 
-        {/* ARTICLES */}
+        {/* ARTICLES & COMMUNITY MODERATION */}
         {tab === 'articles' && (
           <div className="admin-section">
             <div className="section-head">
-              <h2 style={{ margin: 0 }}>Insights &amp; Newsroom ({articles.length})</h2>
-              <button type="button" className="btn-solid" onClick={() => setArticleDraft({ title: '', section: 'Insights', summary: '', content_md: '', image_url: '', is_published: true })}>
+              <div>
+                <h2 style={{ margin: 0 }}>Insights &amp; Newsroom ({articles.length})</h2>
+                <p className="muted" style={{ margin: 0, fontSize: '0.88rem' }}>
+                  Review community submissions — approve to publish, flag inappropriate posts, or delete.
+                </p>
+              </div>
+              <button type="button" className="btn-solid" onClick={() => setArticleDraft({ title: '', section: 'Insights', author_name: 'CodeOn Editorial', review_status: 'Approved', flag_reason: '', summary: '', content_md: '', image_url: '', is_published: true })}>
                 <Icon name="plus" size={16} /> Write Article
               </button>
+            </div>
+            <div className="filter-pills" style={{ margin: 0 }}>
+              {(['All', 'Pending', 'Approved', 'Flagged'] as const).map((st) => (
+                <button key={st} type="button" className={`filter-pill ${articleFilter === st ? 'is-active' : ''}`} onClick={() => setArticleFilter(st)}>
+                  {st} ({st === 'All' ? articles.length : articles.filter((a) => (a.review_status || 'Approved') === st).length})
+                </button>
+              ))}
             </div>
             {articleDraft && (
               <form className="glass-card card-pad form-stack admin-editor" onSubmit={(e) => { e.preventDefault(); void saveCrud('articles', articleDraft, 'Article', () => setArticleDraft(null)); }}>
                 <div className="form-grid">
                   <label className="form-group"><span className="form-label">Title *</span><input className="form-input" required value={articleDraft.title || ''} onChange={(e) => setArticleDraft({ ...articleDraft, title: e.target.value })} /></label>
+                  <label className="form-group"><span className="form-label">Author Name</span><input className="form-input" value={articleDraft.author_name || ''} onChange={(e) => setArticleDraft({ ...articleDraft, author_name: e.target.value })} placeholder="CodeOn Editorial" /></label>
                   <label className="form-group">
                     <span className="form-label">Section</span>
                     <select className="form-select" value={articleDraft.section || 'Insights'} onChange={(e) => setArticleDraft({ ...articleDraft, section: e.target.value as 'Insights' | 'Newsroom' })}>
                       <option>Insights</option><option>Newsroom</option>
                     </select>
                   </label>
+                  <label className="form-group">
+                    <span className="form-label">Moderation Status</span>
+                    <select className="form-select" value={articleDraft.review_status || 'Approved'} onChange={(e) => setArticleDraft({ ...articleDraft, review_status: e.target.value as 'Pending' | 'Approved' | 'Flagged' })}>
+                      <option value="Pending">Pending Review</option>
+                      <option value="Approved">Approved</option>
+                      <option value="Flagged">Flagged</option>
+                    </select>
+                  </label>
                 </div>
+                {articleDraft.review_status === 'Flagged' && (
+                  <label className="form-group"><span className="form-label">Flag reason (internal note)</span><input className="form-input" value={articleDraft.flag_reason || ''} onChange={(e) => setArticleDraft({ ...articleDraft, flag_reason: e.target.value })} /></label>
+                )}
                 <UploadField label="Cover image" value={articleDraft.image_url || ''} accept="image/*" onChange={(v) => setArticleDraft({ ...articleDraft, image_url: v })} />
                 <label className="form-group"><span className="form-label">Summary</span><textarea className="form-textarea" rows={2} value={articleDraft.summary || ''} onChange={(e) => setArticleDraft({ ...articleDraft, summary: e.target.value })} /></label>
                 <label className="form-group"><span className="form-label">Body (Markdown)</span><textarea className="form-textarea" rows={8} value={articleDraft.content_md || ''} onChange={(e) => setArticleDraft({ ...articleDraft, content_md: e.target.value })} /></label>
-                <label className="check-inline"><input type="checkbox" checked={articleDraft.is_published ?? true} onChange={(e) => setArticleDraft({ ...articleDraft, is_published: e.target.checked })} /> Published</label>
+                <label className="check-inline"><input type="checkbox" checked={articleDraft.is_published ?? true} onChange={(e) => setArticleDraft({ ...articleDraft, is_published: e.target.checked })} /> Published (visible when Approved)</label>
                 <div className="cta-row"><button type="submit" className="btn-solid">Save</button><button type="button" className="btn-glass" onClick={() => setArticleDraft(null)}>Cancel</button></div>
               </form>
             )}
             <div className="admin-list">
-              {articles.map((a) => (
-                <div key={a.id} className="glass-card card-pad admin-row">
-                  <div><strong>{a.title}</strong> <span className="badge">{a.section}</span> {!a.is_published && <span className="badge badge-clay">Draft</span>}</div>
-                  <div className="admin-row__actions">
-                    <button type="button" className="btn-glass" onClick={() => setArticleDraft(a)}><Icon name="edit" size={15} /> Edit</button>
-                    <button type="button" className="btn-glass" onClick={() => void removeCrud('articles', a.id, 'article')}><Icon name="trash" size={15} /></button>
-                  </div>
-                </div>
-              ))}
+              {articles.filter((a) => articleFilter === 'All' || (a.review_status || 'Approved') === articleFilter).length === 0 ? (
+                <div className="glass-card card-pad muted">No articles under “{articleFilter}”.</div>
+              ) : (
+                articles
+                  .filter((a) => articleFilter === 'All' || (a.review_status || 'Approved') === articleFilter)
+                  .map((a) => {
+                    const st = a.review_status || 'Approved';
+                    return (
+                      <div key={a.id} className="glass-card card-pad admin-row">
+                        <div style={{ display: 'flex', gap: 12, alignItems: 'center', minWidth: 0 }}>
+                          {a.image_url && (
+                            <img src={resolveUrl(a.image_url)} alt="" style={{ width: 56, height: 42, objectFit: 'cover', borderRadius: 8, flexShrink: 0 }} />
+                          )}
+                          <div>
+                            <strong>{a.title}</strong>{' '}
+                            <span className="badge">{a.section}</span>{' '}
+                            <span className={`badge ${st === 'Flagged' || st === 'Pending' ? 'badge-clay' : ''}`}>{st}</span>{' '}
+                            {!a.is_published && <span className="badge">Unpublished</span>}
+                            <div className="muted" style={{ fontSize: '0.82rem', marginTop: 3 }}>
+                              By <strong>{a.author_name || 'CodeOn Editorial'}</strong>
+                              {a.author_email ? ` (${a.author_email})` : ''}
+                              {a.flag_reason ? ` · Flag: ${a.flag_reason}` : ''}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="admin-row__actions">
+                          {(st !== 'Approved' || !a.is_published) && (
+                            <button
+                              type="button"
+                              className="btn-solid"
+                              onClick={async () => {
+                                try {
+                                  await api(`/api/admin/articles/${a.id}`, {
+                                    method: 'PUT',
+                                    body: { review_status: 'Approved', is_published: true, flag_reason: '' },
+                                    auth: true,
+                                  });
+                                  await syncAfter('Article approved and published.');
+                                } catch (ex) {
+                                  handleApiError(ex);
+                                }
+                              }}
+                            >
+                              <Icon name="check" size={15} /> Approve
+                            </button>
+                          )}
+                          {st !== 'Flagged' && (
+                            <button
+                              type="button"
+                              className="btn-glass"
+                              onClick={async () => {
+                                const reason = window.prompt('Reason for flagging this post (optional):', 'Inappropriate content') ?? '';
+                                try {
+                                  await api(`/api/admin/articles/${a.id}`, {
+                                    method: 'PUT',
+                                    body: { review_status: 'Flagged', is_published: false, flag_reason: reason.trim() },
+                                    auth: true,
+                                  });
+                                  await syncAfter('Article flagged and hidden.');
+                                } catch (ex) {
+                                  handleApiError(ex);
+                                }
+                              }}
+                            >
+                              Flag
+                            </button>
+                          )}
+                          <button type="button" className="btn-glass" onClick={() => setArticleDraft(a)}><Icon name="edit" size={15} /> Edit</button>
+                          <button type="button" className="btn-glass" onClick={() => void removeCrud('articles', a.id, 'article')}><Icon name="trash" size={15} /></button>
+                        </div>
+                      </div>
+                    );
+                  })
+              )}
             </div>
           </div>
         )}
@@ -860,6 +952,7 @@ export function AdminPage() {
                 ['partners_email', 'Partners & Events Email'],
                 ['phone', 'Phone / WhatsApp Display'],
                 ['whatsapp_url', 'WhatsApp URL'],
+                ['linkedin_url', 'LinkedIn Company URL'],
                 ['ursb_reg_no', 'URSB Registration Number'],
                 ['ursb_note', 'URSB Verification Note'],
               ].map(([key, label]) => (

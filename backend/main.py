@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any, Callable, Optional
 
-from fastapi import APIRouter, Depends, FastAPI, File, HTTPException, Request, Response, UploadFile
+from fastapi import APIRouter, Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from sqlalchemy import func, select
@@ -152,7 +152,7 @@ async def bootstrap(response: Response, db: AsyncSession = Depends(get_db)):
         "partners": partners_payload(await active_partners(db)),
         "projects": dump(ProjectOut, await published(db, Project, Project.display_order, Project.id)),
         "events": dump(EventOut, await published(db, Event, Event.display_order, Event.id)),
-        "articles": dump(ArticleOut, await published(db, Article, Article.published_at.desc(), limit=30)),
+        "articles": dump(ArticleOut, await published(db, Article, Article.published_at.desc(), limit=30, review_status="Approved")),
         "team": dump(TeamOut, await published(db, TeamMember, TeamMember.display_order, TeamMember.id)),
         "gallery": dump(GalleryOut, await published(db, GalleryPhoto, GalleryPhoto.display_order, GalleryPhoto.id)),
         "documents": dump(DocumentOut, await published(db, Document, Document.display_order, Document.id)),
@@ -201,16 +201,76 @@ async def events(status: Optional[str] = None, db: AsyncSession = Depends(get_db
 
 @public.get("/articles", response_model=list[ArticleOut])
 async def articles(section: Optional[str] = None, db: AsyncSession = Depends(get_db)):
-    filters = {"section": section} if section else {}
+    filters: dict[str, Any] = {"review_status": "Approved"}
+    if section:
+        filters["section"] = section
     return await published(db, Article, Article.published_at.desc(), **filters)
 
 
 @public.get("/articles/{slug}", response_model=ArticleOut)
 async def article_detail(slug: str, db: AsyncSession = Depends(get_db)):
-    a = (await db.execute(select(Article).where(Article.slug == slug, Article.is_published.is_(True)))).scalar_one_or_none()
+    a = (await db.execute(select(Article).where(
+        Article.slug == slug,
+        Article.is_published.is_(True),
+        Article.review_status == "Approved",
+    ))).scalar_one_or_none()
     if not a:
         raise HTTPException(404, "Article not found")
     return a
+
+
+IMAGE_UPLOADS = {"image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"}
+
+
+@public.post("/articles/submit", status_code=201)
+async def submit_article(
+    request: Request,
+    title: str = Form(..., min_length=4, max_length=250),
+    author_name: str = Form(..., min_length=2, max_length=160),
+    summary: str = Form(..., min_length=10, max_length=600),
+    content_md: str = Form(..., min_length=20, max_length=20000),
+    section: str = Form("Insights"),
+    author_email: str = Form(""),
+    website: str = Form(""),
+    image: Optional[UploadFile] = File(None),
+    db: AsyncSession = Depends(get_db),
+):
+    """Public community post submission — saved as Pending for admin review/moderation."""
+    rate_limit(request, "article_submit", limit=5, window=600)
+    if website.strip():  # honeypot trap
+        return {"ok": True, "id": None, "status": "Pending"}
+    clean_section = "Newsroom" if section == "Newsroom" else "Insights"
+    image_url = ""
+    if image is not None and image.filename:
+        ctype = (image.content_type or "").lower()
+        if ctype not in IMAGE_UPLOADS:
+            raise HTTPException(415, "Cover image must be a PNG, JPG, WEBP, GIF, or AVIF image.")
+        raw = await image.read()
+        if len(raw) > settings.max_upload_mb * 1024 * 1024:
+            raise HTTPException(413, f"Image is larger than {settings.max_upload_mb} MB.")
+        if raw:
+            asset = MediaAsset(filename=image.filename[:200], content_type=ctype, size=len(raw), data=raw)
+            db.add(asset)
+            await db.flush()
+            image_url = media_url(asset)
+    slug = await unique_slug(db, Article, title)
+    art = Article(
+        title=title.strip(),
+        slug=slug,
+        section=clean_section,
+        summary=summary.strip(),
+        content_md=content_md.strip(),
+        image_url=image_url,
+        author_name=author_name.strip(),
+        author_email=author_email.strip()[:200],
+        review_status="Pending",
+        flag_reason="",
+        is_published=False,
+    )
+    db.add(art)
+    await db.commit()
+    await db.refresh(art)
+    return {"ok": True, "id": art.id, "slug": art.slug, "status": art.review_status}
 
 
 @public.get("/team", response_model=list[TeamOut])
@@ -262,7 +322,7 @@ async def search_index(response: Response, db: AsyncSession = Depends(get_db)):
         items.append({"title": p.title, "description": f"{p.status} - {p.category}", "category": "Work", "url": "/work", "icon": "layers"})
     for e in await published(db, Event, Event.display_order):
         items.append({"title": e.title, "description": f"{e.status} - {e.location}", "category": "Events", "url": "/events", "icon": "calendar"})
-    for a in await published(db, Article, Article.published_at.desc()):
+    for a in await published(db, Article, Article.published_at.desc(), review_status="Approved"):
         path = "/insights" if a.section == "Insights" else "/newsroom"
         items.append({"title": a.title, "description": a.summary, "category": a.section, "url": f"{path}/{a.slug}", "icon": "file"})
     return items
@@ -358,6 +418,7 @@ async def summary(db: AsyncSession = Depends(get_db)):
     return {
         "partners": await count(Partner, Partner.is_active.is_(True)),
         "projects": await count(Project), "events": await count(Event), "articles": await count(Article),
+        "pending_articles": await count(Article, Article.review_status == "Pending"),
         "team": await count(TeamMember), "gallery": await count(GalleryPhoto), "documents": await count(Document),
         "leads": await count(LeadEnquiry), "unread_leads": await count(LeadEnquiry, LeadEnquiry.is_read.is_(False)),
         "media": await count(MediaAsset),

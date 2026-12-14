@@ -23,9 +23,12 @@ export interface EventItem {
   description: string; status: 'Upcoming' | 'Past'; image_url: string; registration_url: string;
   is_published: boolean; display_order: number;
 }
+export type ReviewStatus = 'Pending' | 'Approved' | 'Flagged';
+
 export interface Article {
   id: number; title: string; slug: string; section: 'Insights' | 'Newsroom'; summary: string;
   content_md: string; image_url: string; published_at: string | null; is_published: boolean;
+  author_name?: string; author_email?: string; review_status?: ReviewStatus; flag_reason?: string;
 }
 export interface TeamMember {
   id: number; name: string; role: string; arm: string; bio: string; image_url: string;

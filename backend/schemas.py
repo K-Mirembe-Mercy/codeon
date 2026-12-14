@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, create_model
 ProjectStatus = Literal["Live", "Completed", "In Progress", "Prototype", "Concept"]
 EventStatus = Literal["Upcoming", "Past"]
 ArticleSection = Literal["Insights", "Newsroom"]
+ReviewStatus = Literal["Pending", "Approved", "Flagged"]
 EnquiryType = Literal["Clients", "Schools", "Partners", "Events", "General"]
 Album = Literal["outreach", "team", "events", "agency", "community"]
 
@@ -110,6 +111,10 @@ class ArticleIn(BaseModel):
     summary: str = ""
     content_md: str = ""
     image_url: str = ""
+    author_name: str = "CodeOn Editorial"
+    author_email: str = ""
+    review_status: ReviewStatus = "Approved"
+    flag_reason: str = ""
     published_at: Optional[datetime] = None
     is_published: bool = True
 
