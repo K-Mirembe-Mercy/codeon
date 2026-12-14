@@ -106,7 +106,7 @@ ARTICLES = [
 ]
 
 TEAM = [
-    dict(name="Kafeero Mirembe Mercy", role="Founder", arm="CodeOn Ventures Ltd", is_founder=True, image_url="",
+    dict(name="Kafeero Mirembe Mercy", role="Founder", arm="CodeOn Ventures Ltd", is_founder=True, image_url="/images/founder_mercy.jpg",
          bio="Taught herself programming - Python, HTML, CSS, JavaScript and C - on a secondhand Toshiba laptop before studying Cyber Security and Digital Forensics at Victoria University. She founded CodeOn in Kampala to end the isolation self-taught builders face and to bridge the gap between talent and opportunity."),
     dict(name="Justin", role="Agency Manager", arm="Student Dev Agency",
          bio="Oversees client project discovery, architectural reviews, quality assurance and engineering sprints."),
@@ -212,6 +212,10 @@ async def seed(db: AsyncSession) -> None:
     if await _empty(db, TeamMember):
         for i, t in enumerate(TEAM, start=1):
             db.add(TeamMember(display_order=i, **t))
+    else:
+        founder = (await db.execute(select(TeamMember).where(TeamMember.is_founder.is_(True)))).scalars().first()
+        if founder and not founder.image_url:
+            founder.image_url = "/images/founder_mercy.jpg"
 
     if await _empty(db, GalleryPhoto):
         for i, (album, img, title, caption) in enumerate(GALLERY, start=1):
