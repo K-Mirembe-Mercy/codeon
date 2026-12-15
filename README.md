@@ -2,7 +2,7 @@
 
 **Build. Solve. Belong.** — Kampala, Uganda.
 
-Full-stack web application and CMS for **CodeOn Ventures Ltd.**, built with **React + Vite + TypeScript** (`frontend/`) and **Python FastAPI + SQLAlchemy Async + PostgreSQL/SQLite** (`backend/`).
+Full-stack web application and CMS for **CodeOn Ventures Ltd.**, built with **React + Vite + TypeScript** (`frontend/`) and **Python FastAPI + SQLAlchemy Async + PostgreSQL/SQLite** (`backend/`)..
 
 ## Key Documentation
 - **[Resolved Issues (#19–#23)](https://github.com/K-Mirembe-Mercy/codeon/issues?q=is%3Aissue+is%3Aclosed)** — All 50 resolved issues worked on by **Arinde Maurice** (`@arindemaurice`), tracked in the GitHub Issues tab.
