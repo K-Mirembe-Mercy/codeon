@@ -13,6 +13,13 @@ export function MotionBackground() {
     return (
       <div className="site-bg site-bg--light" aria-hidden="true">
         <div className="natural-wash" />
+        <div className="light-orb light-orb--sage" />
+        <div className="light-orb light-orb--warm" />
+        <div className="light-orb light-orb--sky" />
+        <div className="light-sunbeam" />
+        <div className="light-motes">
+          <span /><span /><span /><span /><span /><span />
+        </div>
         <div className="natural-grain" />
       </div>
     );

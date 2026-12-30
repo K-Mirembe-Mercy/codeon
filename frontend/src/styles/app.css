@@ -60,7 +60,7 @@ html[data-theme="dark"] body {
 [data-theme="dark"] .logo-light { display: inline-block; }
 
 /* ==========================================================================
-   1. Backgrounds: Light (Natural Warm Stone & Botanical Wash) & Dark Motion
+   1. Backgrounds: Light (Refined Ice-Blue Live Motion) & Dark Motion
    ========================================================================== */
 .site-bg {
   position: fixed;
@@ -72,20 +72,137 @@ html[data-theme="dark"] body {
 
 .site-bg--light {
   background:
-    radial-gradient(ellipse 80% 60% at 12% 14%, rgba(214, 224, 208, 0.55), transparent 62%),
-    radial-gradient(ellipse 75% 65% at 88% 82%, rgba(220, 214, 198, 0.52), transparent 60%),
-    linear-gradient(180deg, rgba(231, 232, 226, 0.90), rgba(238, 238, 233, 0.94)),
+    radial-gradient(ellipse 80% 60% at 14% 16%, rgba(186, 230, 253, 0.42), transparent 62%),
+    radial-gradient(ellipse 75% 65% at 86% 80%, rgba(191, 219, 254, 0.38), transparent 60%),
+    linear-gradient(180deg, rgba(227, 244, 255, 0.38), rgba(244, 250, 255, 0.60)),
     url(/assets/home/background.jpg) center / cover no-repeat;
 }
 
 .natural-wash {
   position: absolute;
-  inset: -8%;
+  inset: -10%;
   background:
-    radial-gradient(circle at 18% 28%, rgba(114, 140, 118, 0.14), transparent 48%),
-    radial-gradient(circle at 82% 20%, rgba(176, 158, 126, 0.12), transparent 44%),
-    radial-gradient(circle at 55% 84%, rgba(132, 154, 136, 0.12), transparent 52%);
-  animation: mbg-pulse 16s ease-in-out infinite alternate;
+    radial-gradient(circle at 18% 28%, rgba(56, 189, 248, 0.16), transparent 50%),
+    radial-gradient(circle at 82% 20%, rgba(37, 99, 235, 0.12), transparent 46%),
+    radial-gradient(circle at 55% 84%, rgba(125, 211, 252, 0.18), transparent 54%);
+  will-change: transform, opacity;
+  animation: light-wash-drift 18s ease-in-out infinite alternate;
+}
+
+.light-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(56px);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.light-orb--sage {
+  width: 44vw;
+  height: 44vw;
+  max-width: 620px;
+  max-height: 620px;
+  top: -10%;
+  left: -8%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.24), rgba(186, 230, 253, 0.08) 65%, transparent 75%);
+  animation: orb-float-1 22s ease-in-out infinite alternate;
+}
+
+.light-orb--warm {
+  width: 38vw;
+  height: 38vw;
+  max-width: 540px;
+  max-height: 540px;
+  bottom: -8%;
+  right: -6%;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.18), rgba(147, 197, 253, 0.08) 65%, transparent 75%);
+  animation: orb-float-2 26s ease-in-out infinite alternate;
+}
+
+.light-orb--sky {
+  width: 34vw;
+  height: 34vw;
+  max-width: 480px;
+  max-height: 480px;
+  top: 38%;
+  left: 48%;
+  background: radial-gradient(circle, rgba(125, 211, 252, 0.24), rgba(224, 242, 254, 0.08) 65%, transparent 75%);
+  animation: orb-float-3 20s ease-in-out infinite alternate;
+}
+
+.light-sunbeam {
+  position: absolute;
+  inset: -30%;
+  background: linear-gradient(
+    115deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.44) 48%,
+    rgba(186, 230, 253, 0.24) 54%,
+    transparent 66%
+  );
+  will-change: transform;
+  animation: light-sunbeam-sweep 16s ease-in-out infinite;
+}
+
+.light-motes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.light-motes span {
+  position: absolute;
+  bottom: -24px;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(56, 189, 248, 0.42));
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.36);
+  will-change: transform, opacity;
+  animation: mote-rise 18s linear infinite;
+}
+
+.light-motes span:nth-child(1) { left: 10%; width: 8px; height: 8px; animation-duration: 16s; animation-delay: 0s; }
+.light-motes span:nth-child(2) { left: 26%; width: 12px; height: 12px; animation-duration: 21s; animation-delay: -5s; }
+.light-motes span:nth-child(3) { left: 45%; width: 7px; height: 7px; animation-duration: 15s; animation-delay: -9s; }
+.light-motes span:nth-child(4) { left: 64%; width: 11px; height: 11px; animation-duration: 23s; animation-delay: -3s; }
+.light-motes span:nth-child(5) { left: 80%; width: 9px; height: 9px; animation-duration: 19s; animation-delay: -11s; }
+.light-motes span:nth-child(6) { left: 92%; width: 13px; height: 13px; animation-duration: 24s; animation-delay: -7s; }
+
+@keyframes light-wash-drift {
+  0%   { transform: scale(1) translate3d(-2%, -1.5%, 0); opacity: 0.82; }
+  100% { transform: scale(1.06) translate3d(2%, 1.5%, 0); opacity: 1; }
+}
+
+@keyframes orb-float-1 {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(14vw, 8vh, 0) scale(1.12); }
+  100% { transform: translate3d(6vw, 18vh, 0) scale(0.96); }
+}
+
+@keyframes orb-float-2 {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(-16vw, -10vh, 0) scale(1.1); }
+  100% { transform: translate3d(-8vw, -20vh, 0) scale(1.04); }
+}
+
+@keyframes orb-float-3 {
+  0%   { transform: translate3d(-8vw, -6vh, 0) scale(0.95); }
+  100% { transform: translate3d(10vw, 12vh, 0) scale(1.14); }
+}
+
+@keyframes light-sunbeam-sweep {
+  0%   { transform: translate3d(-28%, -6%, 0); }
+  50%  { transform: translate3d(28%, 6%, 0); }
+  100% { transform: translate3d(-28%, -6%, 0); }
+}
+
+@keyframes mote-rise {
+  0%   { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
+  15%  { opacity: 0.75; }
+  80%  { opacity: 0.55; }
+  100% { transform: translate3d(28px, -105vh, 0) scale(1.15); opacity: 0; }
 }
 
 .natural-grain {
@@ -103,9 +220,109 @@ html[data-theme="dark"] .natural-grain {
 
 html[data-theme="light"] .stage-panel,
 html[data-theme="light"] .glass-card {
-  background: rgba(247, 246, 242, 0.84);
-  border-color: rgba(48, 48, 44, 0.12);
-  box-shadow: 0 8px 28px rgba(48, 48, 44, 0.05);
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(37, 99, 235, 0.14);
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+}
+
+/* Living Interactive Cards & Textboxes */
+.glass-card,
+.metric-card,
+.project-card,
+.article-card,
+.partner-card,
+.flywheel-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.34s ease, border-color 0.34s ease;
+}
+
+.glass-card::after,
+.metric-card::after,
+.project-card::after,
+.article-card::after,
+.partner-card::after,
+.flywheel-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 30%, rgba(255, 255, 255, 0.42) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.glass-card:hover,
+.metric-card:hover,
+.project-card:hover,
+.article-card:hover,
+.partner-card:hover,
+.flywheel-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(37, 99, 235, 0.36);
+  box-shadow: 0 16px 36px rgba(37, 99, 235, 0.12);
+}
+
+.glass-card:hover::after,
+.metric-card:hover::after,
+.project-card:hover::after,
+.article-card:hover::after,
+.partner-card:hover::after,
+.flywheel-card:hover::after {
+  transform: translateX(120%);
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="url"],
+input[type="search"],
+input[type="number"],
+input[type="date"],
+textarea,
+select,
+.hero-search-bar {
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+input[type="text"]:hover,
+input[type="email"]:hover,
+input[type="password"]:hover,
+input[type="url"]:hover,
+input[type="search"]:hover,
+input[type="number"]:hover,
+input[type="date"]:hover,
+textarea:hover,
+select:hover,
+.hero-search-bar:hover {
+  border-color: rgba(37, 99, 235, 0.48);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.14);
+  transform: translateY(-1px);
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="url"]:focus,
+input[type="search"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18), 0 10px 26px rgba(37, 99, 235, 0.12);
+  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .natural-wash, .light-orb, .light-sunbeam, .light-motes span {
+    animation: none !important;
+  }
+  .glass-card, .metric-card, .project-card, .article-card, .partner-card, .flywheel-card,
+  input, textarea, select, .hero-search-bar {
+    transition: none !important;
+  }
 }
 
 .site-bg--dark {
