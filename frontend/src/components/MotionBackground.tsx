@@ -9,7 +9,14 @@ import { useTheme } from '../lib/theme';
  */
 export function MotionBackground() {
   const theme = useTheme();
-  if (theme !== 'dark') return <div className="site-bg site-bg--light" aria-hidden="true" />;
+  if (theme !== 'dark') {
+    return (
+      <div className="site-bg site-bg--light" aria-hidden="true">
+        <div className="natural-wash" />
+        <div className="natural-grain" />
+      </div>
+    );
+  }
   return (
     <div className="site-bg site-bg--dark" aria-hidden="true">
       <div className="mbg-photo" />
@@ -20,6 +27,7 @@ export function MotionBackground() {
       <div className="mbg-glow" />
       <div className="mbg-floor" />
       <div className="mbg-vignette" />
+      <div className="natural-grain" />
     </div>
   );
 }
