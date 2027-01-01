@@ -219,6 +219,18 @@ async def seed(db: AsyncSession) -> None:
         founder = (await db.execute(select(TeamMember).where(TeamMember.is_founder.is_(True)))).scalars().first()
         if founder and not founder.image_url:
             founder.image_url = "/images/founder_mercy.jpg"
+        members = (await db.execute(select(TeamMember))).scalars().all()
+        for m in members:
+            if m.name in ("Evelyne", "NALIPO EVERLYNE"):
+                m.name = "NALIPO EVERLYNE"
+                if not m.image_url:
+                    m.image_url = "/images/team_nalipo_everlyne.jpg"
+            elif m.name == "Ramathan":
+                m.name = "Ramathan Nsubuga"
+            elif m.name in ("Josephyne", "Nakangu Josephine"):
+                m.name = "Nakangu Josephine"
+                if not m.image_url:
+                    m.image_url = "/images/team_nakangu_josephine.jpg"
 
     if await _empty(db, GalleryPhoto):
         for i, (album, img, title, caption) in enumerate(GALLERY, start=1):

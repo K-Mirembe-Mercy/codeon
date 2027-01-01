@@ -303,7 +303,20 @@ export function TeamPage() {
   useSeo('Team', 'Founder & Staff Kafeero Mirembe Mercy, CodeOn Developers, and the collective leadership running CodeOn Ventures.', '/team');
 
   const founder = data.team.find((t) => t.is_founder);
-  const leads = data.team.filter((t) => !t.is_founder);
+  const leads = data.team
+    .filter((t) => !t.is_founder)
+    .map((m) => {
+      if (m.name === 'Evelyne' || m.name === 'NALIPO EVERLYNE') {
+        return { ...m, name: 'NALIPO EVERLYNE', image_url: m.image_url || '/images/team_nalipo_everlyne.jpg' };
+      }
+      if (m.name === 'Ramathan') {
+        return { ...m, name: 'Ramathan Nsubuga' };
+      }
+      if (m.name === 'Josephyne' || m.name === 'Nakangu Josephine') {
+        return { ...m, name: 'Nakangu Josephine', image_url: m.image_url || '/images/team_nakangu_josephine.jpg' };
+      }
+      return m;
+    });
   const teamPhotos = data.gallery.filter((g) => g.album === 'team');
   const lbPhotos: LightboxPhoto[] = teamPhotos.map((g) => ({ src: g.image_url, alt: g.caption || g.title, caption: g.title }));
   const [lbIdx, setLbIdx] = useState<number | null>(null);

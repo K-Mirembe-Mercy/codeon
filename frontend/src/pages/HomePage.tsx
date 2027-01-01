@@ -6,6 +6,7 @@ import { Icon } from '../components/Icon';
 import { Img } from '../components/Img';
 import { ImpactCounters } from '../components/ImpactCounters';
 import { BotanicalDecor } from '../components/BotanicalDecor';
+import { HolidayPopup } from '../components/HolidayPopup';
 import { Lightbox, type LightboxPhoto } from '../components/Lightbox';
 import { FLYWHEEL } from '../data/fallbackData';
 import { useSeo } from '../lib/seo';
@@ -32,6 +33,7 @@ export function HomePage() {
 
   return (
     <div className="page-stack">
+      <HolidayPopup />
       {/* Hero */}
       <section className="stage-panel hero-panel">
         <div className="hero-grid-layout">
