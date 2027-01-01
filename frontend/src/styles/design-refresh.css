@@ -718,6 +718,11 @@ a:hover { color: #2459a8; }
 }
 
 /* ── Team & Developers Cards ─────────────────────────────────────────────── */
+.dev-card > *:not(.co-decor) {
+  position: relative;
+  z-index: 1;
+}
+
 .dev-card__head {
   display: flex;
   align-items: center;

@@ -2,6 +2,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Icon } from '../components/Icon';
 import { Img } from '../components/Img';
+import { BotanicalDecor } from '../components/BotanicalDecor';
 import { Lightbox, type LightboxPhoto } from '../components/Lightbox';
 import { api, withSlowNotice } from '../lib/api';
 import { Markdown } from '../lib/markdown';
@@ -311,8 +312,12 @@ export function TeamPage() {
   return (
     <div className="page-stack">
       <section className="stage-panel">
+        <BotanicalDecor variant="butterfly-blue" className="co-decor--stage-butterfly" />
         <div className="crumbs"><Link to="/">Home</Link> / <span>Team</span></div>
-        <div className="status-pill"><span className="dot" /> CODEON TEAM &amp; STAFF</div>
+        <div className="eyebrow-row">
+          <div className="status-pill"><span className="dot" /> CODEON TEAM &amp; STAFF</div>
+          <BotanicalDecor variant="butterfly-sm" className="co-decor--inline-butterfly" />
+        </div>
         <h1 className="subpage-headline">Founded in Kampala. Run by a collective team.</h1>
         <p className="hero-lead">
           CodeOn Ventures Ltd. keeps company identity central — uniting staff, developers, outreach leads and event
@@ -405,25 +410,29 @@ export function TeamPage() {
               Acknowledging the developers and staff who design, build, and maintain CodeOn’s digital platforms and engineering work.
             </p>
             <div className="grid-2col">
-              {DEVELOPERS.map((dev) => (
-                <article key={dev.name} className="glass-card card-pad dev-card">
-                  <div className="dev-card__head">
-                    <div className="dev-avatar">
-                      <Img src={dev.image} alt={dev.name} />
-                    </div>
-                    <div>
-                      <span className={`badge ${dev.isStaff ? 'badge-clay' : ''}`} style={{ marginBottom: 8 }}>
-                        {dev.badge}
-                      </span>
-                      <h3 style={{ margin: '0 0 4px' }}>{dev.name}</h3>
-                      <div className="mono text-accent" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
-                        {dev.role.toUpperCase()}
+              {DEVELOPERS.map((dev, idx) => {
+                const decors = ['card-rose', 'card-daisy', 'card-blossom', 'card-morpho'] as const;
+                return (
+                  <article key={dev.name} className="glass-card card-pad dev-card">
+                    <BotanicalDecor variant={decors[idx % decors.length]} />
+                    <div className="dev-card__head">
+                      <div className="dev-avatar">
+                        <Img src={dev.image} alt={dev.name} />
+                      </div>
+                      <div>
+                        <span className={`badge ${dev.isStaff ? 'badge-clay' : ''}`} style={{ marginBottom: 8 }}>
+                          {dev.badge}
+                        </span>
+                        <h3 style={{ margin: '0 0 4px' }}>{dev.name}</h3>
+                        <div className="mono text-accent" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+                          {dev.role.toUpperCase()}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <p className="muted" style={{ marginTop: 12, marginBottom: 0 }}>{dev.bio}</p>
-                </article>
-              ))}
+                    <p className="muted" style={{ marginTop: 12, marginBottom: 0 }}>{dev.bio}</p>
+                  </article>
+                );
+              })}
             </div>
           </div>
         )}
