@@ -1,0 +1,896 @@
+/* CodeOn Ventures — Unified Ice-Blue Editorial UI System
+   Applies across all public templates and /admin without altering routes, APIs, or CMS logic. */
+
+:root {
+  --co-ink: #102b52;
+  --co-ink-soft: #3d5673;
+  --co-blue: #2459a8;
+  --co-blue-2: #3d79c8;
+  --co-sky: #eaf6ff;
+  --co-line: rgba(63, 118, 182, 0.2);
+  --co-line-strong: rgba(45, 102, 173, 0.34);
+  --co-glass: rgba(255, 255, 255, 0.8);
+  --co-card: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(238, 248, 255, 0.84));
+  --co-shadow: 0 20px 50px rgba(34, 77, 128, 0.1);
+  --co-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── Global Canvas & Typography ──────────────────────────────────────────── */
+html[data-theme="light"] body {
+  background:
+    radial-gradient(ellipse at 6% 4%, rgba(190, 224, 250, 0.68), transparent 40%),
+    radial-gradient(ellipse at 94% 16%, rgba(206, 233, 252, 0.56), transparent 36%),
+    radial-gradient(ellipse at 86% 88%, rgba(198, 228, 251, 0.54), transparent 38%),
+    linear-gradient(148deg, #f7fbff 0%, #eaf4fd 48%, #f8fcff 100%) !important;
+  color: #243850;
+}
+
+html[data-theme="light"] .site-bg--light { opacity: 0.45; }
+
+.site-shell {
+  max-width: 1500px;
+  gap: clamp(18px, 2.4vw, 30px);
+}
+
+.site-header { top: 12px; }
+
+.site-header__bar,
+.site-footer,
+.stage-panel,
+.glass-card:not(.code-card),
+.glass-chrome {
+  border: 1px solid var(--co-line) !important;
+  background: var(--co-glass) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  backdrop-filter: blur(22px) saturate(145%);
+  box-shadow: var(--co-shadow);
+}
+
+.mega-menu {
+  background: rgba(255, 255, 255, 0.96) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  backdrop-filter: blur(26px) saturate(160%);
+}
+
+/* Keep the hero code terminal card dark & high-contrast in all themes */
+.code-card {
+  background: rgba(13, 23, 42, 0.95) !important;
+  color: #e6eef8 !important;
+  border: 1px solid rgba(110, 180, 255, 0.3) !important;
+}
+
+.site-header__bar {
+  padding: 12px 18px;
+  border-radius: 22px !important;
+}
+
+.brand-lockup strong {
+  color: var(--co-ink);
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* Prominent editorial serif headings across every template & /admin */
+h1, h2, h3,
+.hero-headline,
+.hero-headline--balanced,
+.subpage-headline,
+.page-hero h1,
+.sec-title,
+.section-title,
+.impact-num,
+.admin-login-card h1 {
+  font-family: var(--font-display);
+  color: var(--co-ink);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.hero-headline,
+.page-hero h1 {
+  font-size: clamp(2.4rem, 4.8vw, 4.5rem);
+  line-height: 1.05;
+}
+
+.section-title,
+.subpage-headline {
+  font-size: clamp(1.85rem, 3.2vw, 2.85rem);
+  line-height: 1.12;
+}
+
+.hero-lead,
+.page-hero p,
+.impact-lead {
+  color: var(--co-ink-soft);
+  font-size: clamp(0.98rem, 1.25vw, 1.12rem);
+  line-height: 1.65;
+}
+
+.eyebrow-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.eyebrow {
+  color: #315f94;
+  letter-spacing: 0.12em;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.eyebrow::before {
+  width: 24px;
+  height: 2px;
+  border-radius: 4px;
+  background: #4d83bc;
+}
+
+/* ── Stage Panels + Corner Botanical Framing (All Templates & Admin) ─────── */
+.stage-panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 30px !important;
+  padding: clamp(22px, 3vw, 38px) !important;
+  box-shadow: 0 24px 60px rgba(38, 79, 128, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Top-right & bottom-left editorial floral vines on every stage-panel */
+.stage-panel::before,
+.stage-panel::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  background-repeat: no-repeat;
+  background-size: contain;
+  opacity: 0.82;
+}
+
+.stage-panel::before {
+  top: -8px;
+  right: -8px;
+  width: clamp(160px, 20vw, 260px);
+  height: clamp(135px, 16vw, 220px);
+  background-position: top right;
+  background-image: url("/images/flora/green-vine-right.webp");
+}
+
+.stage-panel::after {
+  bottom: -8px;
+  left: -8px;
+  width: clamp(145px, 18vw, 230px);
+  height: clamp(120px, 15vw, 190px);
+  background-position: bottom left;
+  background-image: url("/images/flora/rose-bouquet.webp");
+}
+
+.stage-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.page-stack { gap: clamp(20px, 2.6vw, 34px); }
+
+/* ── Rounded Glass Cards ─────────────────────────────────────────────────── */
+.glass-card:not(.code-card),
+.metric-card,
+.project-card,
+.article-card,
+.partner-card,
+.flywheel-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(76, 130, 185, 0.2) !important;
+  border-radius: 22px !important;
+  background: var(--co-card) !important;
+  box-shadow: 0 10px 28px rgba(42, 83, 128, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.28s var(--co-ease), box-shadow 0.28s var(--co-ease), border-color 0.28s var(--co-ease);
+}
+
+.glass-card:hover,
+.metric-card:hover,
+.project-card:hover,
+.article-card:hover,
+.partner-card:hover,
+.flywheel-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--co-line-strong) !important;
+  box-shadow: 0 18px 40px rgba(38, 86, 142, 0.14);
+}
+
+.card-pad { padding: clamp(18px, 2.2vw, 28px) !important; }
+.card-pad-lg { padding: clamp(22px, 3vw, 38px) !important; }
+.grid-2col, .grid-3col, .grid-4col { gap: 18px !important; }
+.metric-card, .stat-tile { border-radius: 22px !important; }
+
+/* ── Unified Tab System Across ALL Templates & /admin ────────────────────── */
+[role="tablist"],
+.filter-pills,
+.admin-tabs,
+.enquiry-tabs,
+.impact-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(74, 130, 190, 0.22);
+  background: rgba(232, 244, 254, 0.72);
+  box-shadow: inset 0 1px 2px rgba(30, 74, 124, 0.05);
+}
+
+.admin-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  border-radius: 20px;
+  margin: 20px 0;
+  scrollbar-width: thin;
+}
+
+.filter-pill,
+.admin-tabs button,
+[role="tab"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 16px;
+  border-radius: 999px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: #355477 !important;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    transform 0.22s var(--co-ease),
+    background 0.22s var(--co-ease),
+    color 0.22s var(--co-ease),
+    border-color 0.22s var(--co-ease),
+    box-shadow 0.22s var(--co-ease);
+}
+
+.filter-pill:hover,
+.admin-tabs button:hover,
+[role="tab"]:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.65) !important;
+  color: var(--co-ink) !important;
+  border-color: rgba(74, 130, 190, 0.24) !important;
+}
+
+.filter-pill.is-active,
+.admin-tabs button.is-active,
+.admin-tabs button[aria-selected="true"],
+[role="tab"][aria-selected="true"] {
+  background: linear-gradient(180deg, #ffffff 0%, #eff7ff 100%) !important;
+  color: var(--co-ink) !important;
+  border-color: rgba(54, 114, 184, 0.36) !important;
+  box-shadow: 0 6px 16px rgba(36, 89, 168, 0.12), inset 0 1px 0 #ffffff;
+}
+
+.filter-pill.is-active::before,
+[role="tab"][aria-selected="true"]::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #28a96b;
+  box-shadow: 0 0 0 3px rgba(40, 169, 107, 0.2);
+}
+
+@keyframes coTabFadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.co-tab-panel {
+  animation: coTabFadeIn 0.28s var(--co-ease) both;
+}
+
+/* ── Polished Pill Buttons ───────────────────────────────────────────────── */
+.btn-solid,
+.btn-glass,
+.hdr-btn,
+.search-pill,
+.topbar-cta {
+  border-radius: 999px !important;
+  min-height: 42px;
+  font-weight: 600;
+  transition: transform 0.22s var(--co-ease), box-shadow 0.22s var(--co-ease), background 0.22s var(--co-ease), border-color 0.22s var(--co-ease);
+}
+
+.btn-solid,
+.topbar-cta {
+  background: linear-gradient(135deg, #2459a8, #4386d0) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(36, 89, 168, 0.24) !important;
+  box-shadow: 0 8px 20px rgba(36, 89, 168, 0.22);
+}
+
+.btn-solid:hover,
+.topbar-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(36, 89, 168, 0.3);
+}
+
+.btn-glass,
+.hdr-btn,
+.search-pill {
+  background: rgba(255, 255, 255, 0.84) !important;
+  border: 1px solid var(--co-line) !important;
+  color: #20426b !important;
+  box-shadow: 0 4px 12px rgba(36, 78, 128, 0.06);
+}
+
+.btn-glass:hover,
+.hdr-btn:hover,
+.search-pill:hover {
+  transform: translateY(-2px);
+  border-color: var(--co-line-strong) !important;
+  background: #ffffff !important;
+  box-shadow: 0 10px 22px rgba(36, 78, 128, 0.12);
+}
+
+/* ── Watercolor Floral Framing & Botanical Decor Elements ────────────────── */
+.flora-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.flora-frame__left,
+.flora-frame__right {
+  position: absolute;
+  width: clamp(170px, 20vw, 310px);
+  height: auto;
+  opacity: 0.18;
+  object-fit: contain;
+  filter: saturate(0.92);
+}
+
+.flora-frame__left { left: -78px; top: 13vh; transform: rotate(-18deg); }
+.flora-frame__right { right: -82px; bottom: 4vh; transform: rotate(14deg); }
+.site-shell { position: relative; z-index: 1; }
+
+.co-decor {
+  pointer-events: none;
+  user-select: none;
+  object-fit: contain;
+}
+
+.co-decor--card {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 108px;
+  height: 98px;
+  z-index: 0;
+  opacity: 0.94;
+  transition: transform 0.35s var(--co-ease);
+}
+
+.impact-card:hover .co-decor--card {
+  transform: scale(1.05) rotate(2deg);
+}
+
+.co-decor--inline-butterfly {
+  width: 30px;
+  height: 26px;
+  vertical-align: middle;
+}
+
+.co-decor--stage-butterfly {
+  position: absolute;
+  top: 74px;
+  right: 175px;
+  width: 52px;
+  height: 44px;
+  z-index: 2;
+  filter: drop-shadow(0 6px 10px rgba(36, 89, 168, 0.18));
+}
+
+/* ── Interactive Impact Counters & Charts ────────────────────────────────── */
+.impact-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e2f6ea;
+  border: 1px solid rgba(36, 160, 96, 0.25);
+  color: #177847;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.impact-live-pill .dot,
+.impact-live-badge .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #23a463;
+  box-shadow: 0 0 0 3px rgba(35, 164, 99, 0.22);
+}
+
+.impact-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.impact-card {
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  padding: 20px 20px 18px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.impact-card > *:not(.co-decor) {
+  position: relative;
+  z-index: 1;
+}
+
+.impact-card.is-expanded {
+  border-color: var(--co-blue) !important;
+  box-shadow: 0 18px 40px rgba(36, 89, 168, 0.18);
+}
+
+.impact-card__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.impact-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #e2effd, #cfe4fb);
+  color: var(--co-blue);
+  border: 1px solid rgba(72, 130, 192, 0.24);
+  flex-shrink: 0;
+}
+
+.impact-num {
+  font-size: clamp(1.9rem, 2.8vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.impact-label {
+  font-weight: 700;
+  color: var(--co-ink);
+  font-size: 1rem;
+  margin-top: 4px;
+}
+
+.impact-sub {
+  color: var(--co-ink-soft);
+  font-size: 0.85rem;
+}
+
+.impact-card__foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.impact-pill-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.impact-mini-pill {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #214a7a;
+  background: rgba(223, 239, 255, 0.85);
+  border: 1px solid rgba(76, 130, 185, 0.22);
+}
+
+.impact-mini-pill.is-green {
+  background: #e1f6ea;
+  border-color: rgba(36, 160, 96, 0.25);
+  color: #157545;
+}
+
+.impact-progress {
+  display: block;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(74, 130, 190, 0.16);
+  overflow: hidden;
+}
+
+.impact-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5d9ee3, #2459a8);
+}
+
+.impact-mini-chart {
+  width: 68px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.impact-mini-chart--donut {
+  width: 34px;
+  height: 34px;
+}
+
+.impact-breakdown {
+  margin-top: 16px;
+  animation: coTabFadeIn 0.26s var(--co-ease) both;
+}
+
+.impact-breakdown__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.impact-subview__grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.impact-bars-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.impact-bar-row__meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--co-ink);
+  margin-bottom: 5px;
+}
+
+.impact-chapter-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.impact-map-canvas {
+  background: radial-gradient(circle at center, rgba(255, 255, 255, 0.9), rgba(224, 241, 255, 0.72));
+  border: 1px solid var(--co-line);
+  border-radius: 20px;
+  padding: 12px;
+}
+
+.impact-map-svg {
+  width: 100%;
+  max-height: 230px;
+  display: block;
+}
+
+.impact-hub-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.impact-timeline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.impact-timeline__item {
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--co-line);
+  background: rgba(255, 255, 255, 0.74);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.impact-timeline__year {
+  display: inline-block;
+  width: fit-content;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #e2f0ff;
+  color: var(--co-blue);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.impact-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #1d4678;
+  background: rgba(232, 244, 254, 0.92);
+  border: 1px solid var(--co-line);
+}
+
+/* ── Forms & Inputs ──────────────────────────────────────────────────────── */
+input.form-input,
+textarea.form-textarea,
+select.form-input,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="url"],
+input[type="search"],
+input[type="number"],
+input[type="date"],
+textarea,
+select {
+  border: 1px solid rgba(78, 126, 174, 0.28) !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #1b314b !important;
+  padding: 11px 13px;
+  min-height: 44px;
+  box-shadow: inset 0 1px 2px rgba(25, 61, 98, 0.035);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: #4c86c4 !important;
+  box-shadow: 0 0 0 4px rgba(72, 137, 203, 0.15) !important;
+  outline: 0;
+}
+
+.form-label { color: #294b70; font-weight: 650; font-size: 0.88rem; }
+.form-group { gap: 7px; }
+.form-status.is-success { border-radius: 14px; }
+.section-head { gap: 18px; align-items: center; }
+.site-footer { border-radius: 26px !important; }
+.site-footer__bottom { border-color: var(--co-line); }
+
+a { transition: color 0.2s ease; }
+a:hover { color: #2459a8; }
+
+/* ── Admin CMS Workspace ─────────────────────────────────────────────────── */
+.admin-login-wrap { min-height: 68vh; align-items: center; }
+.admin-login-card {
+  max-width: 520px !important;
+  border-radius: 28px !important;
+  padding: clamp(26px, 4vw, 44px) !important;
+}
+.admin-section { gap: 20px; }
+.admin-editor { border-radius: 22px !important; }
+.admin-tile { min-height: 142px; justify-content: center; gap: 8px; }
+.admin-tile strong { color: #1d4678; }
+.admin-row {
+  padding: 12px 14px;
+  border: 1px solid var(--co-line);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.72);
+}
+.admin-list { gap: 12px; }
+.upload-row { flex-wrap: wrap; }
+.upload-row .form-input { min-width: 180px; }
+.admin-section table,
+.admin-section [role="table"] { border-radius: 16px; overflow: hidden; }
+.admin-section th { color: #294d75; background: #eaf4fd; }
+.admin-section td,
+.admin-section th { border-color: var(--co-line); }
+
+/* Floating Assistant Pill */
+.codeon-launcher {
+  background: linear-gradient(135deg, #2b68bd, #4a90e2) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 12px 28px rgba(32, 91, 160, 0.32) !important;
+}
+
+/* ── Team & Developers Cards ─────────────────────────────────────────────── */
+.dev-card__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.dev-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 20px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid rgba(74, 130, 190, 0.28);
+  box-shadow: 0 8px 20px rgba(36, 78, 128, 0.14);
+}
+
+.dev-avatar img,
+.team-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.team-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  border: 2px solid rgba(74, 130, 190, 0.28);
+  box-shadow: 0 8px 20px rgba(36, 78, 128, 0.14);
+}
+
+/* ── Responsive & Accessibility ──────────────────────────────────────────── */
+@media (max-width: 860px) {
+  .impact-subview__grid { grid-template-columns: 1fr; }
+  .co-decor--stage-butterfly { display: none; }
+}
+
+@media (max-width: 760px) {
+  .site-shell { padding-inline: 12px; }
+  .site-header__bar { padding: 8px 10px; gap: 8px; }
+  .stage-panel { border-radius: 22px !important; }
+  .section-head { align-items: flex-start; flex-direction: column; }
+  .admin-tabs { margin: 16px 0; }
+  .admin-login-wrap { min-height: 55vh; }
+  .stage-panel::before,
+  .stage-panel::after { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Dark Theme Parity ───────────────────────────────────────────────────── */
+html[data-theme="dark"] .stage-panel,
+html[data-theme="dark"] .glass-card:not(.code-card),
+html[data-theme="dark"] .site-footer,
+html[data-theme="dark"] .site-header__bar {
+  background: rgba(9, 25, 52, 0.88) !important;
+  border-color: rgba(133, 184, 235, 0.22) !important;
+}
+
+html[data-theme="dark"] .glass-chrome,
+html[data-theme="dark"] .mega-menu,
+html[data-theme="dark"] .cmdk-panel,
+html[data-theme="dark"] .codeon-chat {
+  background: rgba(9, 23, 46, 0.96) !important;
+  border-color: rgba(133, 184, 235, 0.26) !important;
+  color: #e7f2ff !important;
+}
+
+html[data-theme="dark"] .mega-menu__title { color: #90b6de !important; }
+html[data-theme="dark"] .mega-link strong { color: #f0f7ff !important; }
+html[data-theme="dark"] .mega-link small,
+html[data-theme="dark"] .mega-link span { color: #b7cde6 !important; }
+html[data-theme="dark"] .mega-link:hover { background: rgba(58, 118, 194, 0.22) !important; }
+
+html[data-theme="dark"] .btn-glass,
+html[data-theme="dark"] .hdr-btn,
+html[data-theme="dark"] .search-pill {
+  background: rgba(14, 34, 66, 0.9) !important;
+  border-color: rgba(133, 184, 235, 0.28) !important;
+  color: #e4f0fd !important;
+}
+
+html[data-theme="dark"] .btn-glass:hover,
+html[data-theme="dark"] .hdr-btn:hover,
+html[data-theme="dark"] .search-pill:hover {
+  background: rgba(23, 52, 98, 0.95) !important;
+  border-color: rgba(133, 184, 235, 0.45) !important;
+}
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] .impact-num,
+html[data-theme="dark"] .impact-label,
+html[data-theme="dark"] .brand-lockup strong,
+html[data-theme="dark"] .admin-tile strong {
+  color: #e7f2ff;
+}
+
+html[data-theme="dark"] .hero-lead,
+html[data-theme="dark"] .impact-sub,
+html[data-theme="dark"] .impact-lead,
+html[data-theme="dark"] .eyebrow,
+html[data-theme="dark"] .form-label {
+  color: #b7cde6;
+}
+
+html[data-theme="dark"] .impact-icon-badge,
+html[data-theme="dark"] .impact-mini-pill,
+html[data-theme="dark"] .impact-live-badge {
+  background: rgba(22, 53, 98, 0.85);
+  border-color: rgba(133, 184, 235, 0.28);
+  color: #d8ebff;
+}
+
+html[data-theme="dark"] .admin-section th {
+  background: #14315c;
+  color: #e2effd;
+}
+
+html[data-theme="dark"] [role="tablist"],
+html[data-theme="dark"] .filter-pills,
+html[data-theme="dark"] .admin-tabs,
+html[data-theme="dark"] .enquiry-tabs,
+html[data-theme="dark"] .impact-tabs {
+  background: rgba(8, 28, 58, 0.78);
+  border-color: rgba(133, 184, 235, 0.22);
+}
+
+html[data-theme="dark"] .filter-pill,
+html[data-theme="dark"] .admin-tabs button,
+html[data-theme="dark"] [role="tab"] {
+  color: #cfe4fb !important;
+}
+
+html[data-theme="dark"] .filter-pill.is-active,
+html[data-theme="dark"] .admin-tabs button.is-active,
+html[data-theme="dark"] .admin-tabs button[aria-selected="true"],
+html[data-theme="dark"] [role="tab"][aria-selected="true"] {
+  background: linear-gradient(180deg, #1b3f73 0%, #15335e 100%) !important;
+  color: #ffffff !important;
+  border-color: rgba(133, 184, 235, 0.4) !important;
+}
+
+html[data-theme="dark"] .impact-timeline__item,
+html[data-theme="dark"] .admin-row {
+  background: rgba(13, 34, 68, 0.72);
+  border-color: rgba(133, 184, 235, 0.2);
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background: #102746 !important;
+  color: #e7f2ff !important;
+  border-color: rgba(133, 184, 235, 0.25) !important;
+}

@@ -256,68 +256,177 @@ export function ArticlesPage({ section }: { section: 'Insights' | 'Newsroom' }) 
   );
 }
 
+interface DeveloperProfile {
+  name: string;
+  role: string;
+  badge: string;
+  image: string;
+  bio: string;
+  isStaff?: boolean;
+}
+
+const DEVELOPERS: DeveloperProfile[] = [
+  {
+    name: 'Kafeero Mirembe Mercy',
+    role: 'Staff · Founder & Core Developer',
+    badge: 'Staff · Engineering & Leadership',
+    image: '/images/founder_mercy.jpg',
+    bio: 'One of the core builders and staff at CodeOn Ventures—leading architecture, Python/JS/C engineering, cybersecurity, and mentorship.',
+    isStaff: true,
+  },
+  {
+    name: 'Juuko Adinan',
+    role: 'Software Developer',
+    badge: 'CodeOn Engineering',
+    image: '/images/dev_juuko_adinan.jpg',
+    bio: 'Contributes to full-stack product engineering, frontend craft, and shipping reliable community and client platforms.',
+  },
+  {
+    name: 'Kukiriza Samuel',
+    role: 'Software Developer',
+    badge: 'CodeOn Engineering',
+    image: '/images/dev_kukiriza_samuel.jpg',
+    bio: 'Builds and refines CodeOn web applications, interactive systems, and technical problem-solving across projects.',
+  },
+  {
+    name: 'Arinde Maurice',
+    role: 'Software Developer',
+    badge: 'CodeOn Engineering',
+    image: '/images/dev_arinde_maurice.jpg',
+    bio: 'Collaborates on core platform development, UI implementation, and delivering practical software solutions.',
+  },
+];
+
 export function TeamPage() {
   const { data } = useSiteData();
-  useSeo('Team', 'Founder Kafeero Mirembe Mercy and the collective leadership running CodeOn Ventures.', '/team');
+  useSeo('Team', 'Founder & Staff Kafeero Mirembe Mercy, CodeOn Developers, and the collective leadership running CodeOn Ventures.', '/team');
 
   const founder = data.team.find((t) => t.is_founder);
   const leads = data.team.filter((t) => !t.is_founder);
   const teamPhotos = data.gallery.filter((g) => g.album === 'team');
   const lbPhotos: LightboxPhoto[] = teamPhotos.map((g) => ({ src: g.image_url, alt: g.caption || g.title, caption: g.title }));
   const [lbIdx, setLbIdx] = useState<number | null>(null);
+  const [teamTab, setTeamTab] = useState<'all' | 'developers' | 'leadership'>('all');
 
   return (
     <div className="page-stack">
       <section className="stage-panel">
         <div className="crumbs"><Link to="/">Home</Link> / <span>Team</span></div>
-        <div className="status-pill"><span className="dot" /> CODEON TEAM</div>
+        <div className="status-pill"><span className="dot" /> CODEON TEAM &amp; STAFF</div>
         <h1 className="subpage-headline">Founded in Kampala. Run by a collective team.</h1>
         <p className="hero-lead">
-          CodeOn Ventures Ltd. keeps company identity central — uniting builders, outreach leads and event directors
-          around one mission.
+          CodeOn Ventures Ltd. keeps company identity central — uniting staff, developers, outreach leads and event
+          directors around one mission.
         </p>
 
-        <div className="team-banner section-block">
-          <Img src="/images/team_lineup.webp" alt="The CodeOn leadership and member team standing together" eager />
+        <div className="filter-pills" role="tablist" aria-label="Team sections" style={{ marginTop: 18 }}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={teamTab === 'all'}
+            className={`filter-pill ${teamTab === 'all' ? 'is-active' : ''}`}
+            onClick={() => setTeamTab('all')}
+          >
+            All Team &amp; Staff
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={teamTab === 'developers'}
+            className={`filter-pill ${teamTab === 'developers' ? 'is-active' : ''}`}
+            onClick={() => setTeamTab('developers')}
+          >
+            Developers ({DEVELOPERS.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={teamTab === 'leadership'}
+            className={`filter-pill ${teamTab === 'leadership' ? 'is-active' : ''}`}
+            onClick={() => setTeamTab('leadership')}
+          >
+            Leadership &amp; Staff
+          </button>
         </div>
 
-        {founder && (
-          <div className="glass-card card-pad-lg section-block">
-            <div className="founder-grid">
-              <div className="founder-media">
-                <Img src={founder.image_url || '/images/founder_mercy.jpg'} alt={founder.name} eager />
+        {(teamTab === 'all' || teamTab === 'leadership') && (
+          <div className="co-tab-panel">
+            <div className="team-banner section-block">
+              <Img src="/images/team_lineup.webp" alt="The CodeOn leadership and member team standing together" eager />
+            </div>
+
+            {founder && (
+              <div className="glass-card card-pad-lg section-block">
+                <div className="founder-grid">
+                  <div className="founder-media">
+                    <Img src={founder.image_url || '/images/founder_mercy.jpg'} alt={founder.name} eager />
+                  </div>
+                  <div>
+                    <span className="badge badge-clay" style={{ marginBottom: 10 }}>
+                      Staff · {founder.role} · {founder.arm}
+                    </span>
+                    <h2 className="section-title">{founder.name}</h2>
+                    <p className="body-p">{founder.bio}</p>
+                    <Link to="/about" className="btn-glass">Read the full CodeOn story <Icon name="arrow" size={15} /></Link>
+                  </div>
+                </div>
               </div>
-              <div>
-                <span className="badge badge-clay" style={{ marginBottom: 10 }}>{founder.role} · {founder.arm}</span>
-                <h2 className="section-title">{founder.name}</h2>
-                <p className="body-p">{founder.bio}</p>
-                <Link to="/about" className="btn-glass">Read the full CodeOn story <Icon name="arrow" size={15} /></Link>
+            )}
+
+            <div className="section-block">
+              <div className="eyebrow">Day-to-Day Leadership &amp; Staff</div>
+              <h2 className="section-title" style={{ marginBottom: 20 }}>Leading the three arms day to day.</h2>
+              <div className="grid-3col">
+                {leads.map((m) => (
+                  <article key={m.id} className="glass-card card-pad">
+                    {m.image_url && (
+                      <div className="team-avatar">
+                        <Img src={m.image_url} alt={m.name} />
+                      </div>
+                    )}
+                    <span className="badge" style={{ marginBottom: 8 }}>{m.arm}</span>
+                    <h3 style={{ margin: '0 0 4px' }}>{m.name}</h3>
+                    <div className="mono text-accent" style={{ fontSize: '0.78rem', fontWeight: 600, marginBottom: 10 }}>
+                      {m.role.toUpperCase()}
+                    </div>
+                    <p className="muted" style={{ marginBottom: 0 }}>{m.bio}</p>
+                  </article>
+                ))}
               </div>
             </div>
           </div>
         )}
 
-        <div className="section-block">
-          <div className="eyebrow">Day-to-Day Leadership</div>
-          <h2 className="section-title" style={{ marginBottom: 20 }}>Leading the three arms day to day.</h2>
-          <div className="grid-3col">
-            {leads.map((m) => (
-              <article key={m.id} className="glass-card card-pad">
-                {m.image_url && (
-                  <div className="team-avatar">
-                    <Img src={m.image_url} alt={m.name} />
+        {(teamTab === 'all' || teamTab === 'developers') && (
+          <div className="section-block co-tab-panel">
+            <div className="eyebrow">Engineering &amp; Builders</div>
+            <h2 className="section-title" style={{ marginBottom: 8 }}>Developers behind CodeOn.</h2>
+            <p className="muted" style={{ marginBottom: 20 }}>
+              Acknowledging the developers and staff who design, build, and maintain CodeOn’s digital platforms and engineering work.
+            </p>
+            <div className="grid-2col">
+              {DEVELOPERS.map((dev) => (
+                <article key={dev.name} className="glass-card card-pad dev-card">
+                  <div className="dev-card__head">
+                    <div className="dev-avatar">
+                      <Img src={dev.image} alt={dev.name} />
+                    </div>
+                    <div>
+                      <span className={`badge ${dev.isStaff ? 'badge-clay' : ''}`} style={{ marginBottom: 8 }}>
+                        {dev.badge}
+                      </span>
+                      <h3 style={{ margin: '0 0 4px' }}>{dev.name}</h3>
+                      <div className="mono text-accent" style={{ fontSize: '0.78rem', fontWeight: 600 }}>
+                        {dev.role.toUpperCase()}
+                      </div>
+                    </div>
                   </div>
-                )}
-                <span className="badge" style={{ marginBottom: 8 }}>{m.arm}</span>
-                <h3 style={{ margin: '0 0 4px' }}>{m.name}</h3>
-                <div className="mono text-accent" style={{ fontSize: '0.78rem', fontWeight: 600, marginBottom: 10 }}>
-                  {m.role.toUpperCase()}
-                </div>
-                <p className="muted" style={{ marginBottom: 0 }}>{m.bio}</p>
-              </article>
-            ))}
+                  <p className="muted" style={{ marginTop: 12, marginBottom: 0 }}>{dev.bio}</p>
+                </article>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="section-block">
           <div className="eyebrow">Culture</div>

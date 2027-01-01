@@ -9,6 +9,7 @@ import './styles/legacy/command-palette.css';
 import './styles/legacy/chat-widget.css';
 import './styles/legacy/brand-theme.css';
 import './styles/app.css';
+import './styles/design-refresh.css';
 
 import { App } from './App';
 

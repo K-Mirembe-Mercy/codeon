@@ -5,6 +5,7 @@ import { openPalette } from '../components/CommandPalette';
 import { Icon } from '../components/Icon';
 import { Img } from '../components/Img';
 import { ImpactCounters } from '../components/ImpactCounters';
+import { BotanicalDecor } from '../components/BotanicalDecor';
 import { Lightbox, type LightboxPhoto } from '../components/Lightbox';
 import { FLYWHEEL } from '../data/fallbackData';
 import { useSeo } from '../lib/seo';
@@ -117,11 +118,21 @@ export function HomePage() {
       </section>
 
       {/* Impact Counters */}
-      <section className="stage-panel">
+      <section className="stage-panel impact-stage">
+        <BotanicalDecor variant="butterfly-blue" className="co-decor--stage-butterfly" />
         <div className="section-head">
           <div>
-            <div className="eyebrow">Verified Reach</div>
+            <div className="eyebrow-row">
+              <div className="eyebrow">Verified Reach &amp; Outreach</div>
+              <span className="impact-live-pill">
+                <span className="dot" aria-hidden="true" /> LIVE
+              </span>
+              <BotanicalDecor variant="butterfly-sm" className="co-decor--inline-butterfly" />
+            </div>
             <h2 className="section-title">Real classrooms. Real builders. Real impact.</h2>
+            <p className="muted impact-lead">
+              Explore our interactive community footprint across Uganda. Click on any card for detailed breakdowns.
+            </p>
           </div>
           <Link to="/impact" className="btn-glass">
             Full Impact &amp; Charter <Icon name="arrow" size={16} />

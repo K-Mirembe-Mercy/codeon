@@ -111,13 +111,13 @@ TEAM = [
          bio="Taught herself programming - Python, HTML, CSS, JavaScript and C - on a secondhand Toshiba laptop before studying Cyber Security and Digital Forensics at Victoria University. She founded CodeOn in Kampala to end the isolation self-taught builders face and to bridge the gap between talent and opportunity."),
     dict(name="Justin", role="Agency Manager", arm="Student Dev Agency",
          bio="Oversees client project discovery, architectural reviews, quality assurance and engineering sprints."),
-    dict(name="Evelyne", role="Outreach Lead", arm="Build. Solve. Belong.",
+    dict(name="NALIPO EVERLYNE", role="Outreach Lead", arm="Build. Solve. Belong.", image_url="/images/team_nalipo_everlyne.jpg",
          bio="Directs school partnerships, student mentorship curriculum and classroom laptop sessions across Uganda."),
-    dict(name="Ramathan", role="Outreach Lead", arm="Build. Solve. Belong.",
+    dict(name="Ramathan Nsubuga", role="Outreach Lead", arm="Build. Solve. Belong.",
          bio="Leads classroom logistics, coding labs, student certification pathways and educator relationships."),
     dict(name="Humphrey", role="Event Director", arm="Hackathons & Events",
          bio="Orchestrates technical hackathons, sponsor collaborations, American Center Kampala sessions and demo days."),
-    dict(name="Josephyne", role="Event Director", arm="Hackathons & Events",
+    dict(name="Nakangu Josephine", role="Event Director", arm="Hackathons & Events", image_url="/images/team_nakangu_josephine.jpg",
          bio="Directs community chapter operations, event venue programming, speaker sessions and attendee experience."),
 ]
 

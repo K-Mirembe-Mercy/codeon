@@ -6,6 +6,7 @@ import { CommandPalette } from './CommandPalette';
 import { Footer } from './Footer';
 import { Header } from './Header';
 import { MotionBackground } from './MotionBackground';
+import { BotanicalDecor } from './BotanicalDecor';
 
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
@@ -18,6 +19,10 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <>
       <MotionBackground />
+      <div className="flora-frame" aria-hidden="true">
+        <BotanicalDecor variant="card-rose" className="flora-frame__left" />
+        <BotanicalDecor variant="card-blossom" className="flora-frame__right" />
+      </div>
       <a href="#main" className="skip-link">Skip to main content</a>
       <div className="site-shell">
         {s.announcement && (
